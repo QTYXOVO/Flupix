@@ -15,6 +15,7 @@ import '../tools/pixiv_token_page.dart';
 import '../tools/qrcode_page.dart';
 import '../tools/qq_sticker_page.dart';
 import '../tools/sliding_puzzle_page.dart';
+import '../tools/splayer_page.dart';
 import '../tools/text_codec_page.dart';
 import '../tools/timestamp_page.dart';
 import '../tools/unit_converter_page.dart';
@@ -132,6 +133,13 @@ final List<ToolItem> allTools = [
     icon: Icons.collections_bookmark,
     category: ToolCategory.other,
     builder: (_) => const EhBrowsePage(),
+  ),
+  ToolItem(
+    title: (l10n) => l10n.toolSplayerTitle,
+    subtitle: (l10n) => l10n.toolSplayerDesc,
+    icon: Icons.music_note_rounded,
+    category: ToolCategory.other,
+    builder: (_) => const SPlayerPage(),
   ),
   ToolItem(
     title: (l10n) => l10n.toolPixivTitle,

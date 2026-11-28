@@ -1630,5 +1630,61 @@
   "ehParseImageUrlFailed": "无法解析该页图片地址",
   "ehParseOtherTagGroup": "其它",
   "ehParsePTokenMissing": "无法获取该页的 pToken，请从第一页开始阅读",
-  "ehParseShowkeyMissing": "图片页缺少 showkey，无法重新获取图片地址"
+  "ehParseShowkeyMissing": "图片页缺少 showkey，无法重新获取图片地址",
+  "toolSplayerTitle": "SPlayer 遥控",
+  "toolSplayerDesc": "连接 SPlayer-Next 本地 API，远程控制播放",
+  "splayerTitle": "SPlayer 遥控",
+  "splayerSubtitle": "连接 SPlayer-Next 本地服务，控制播放、进度与音量",
+  "splayerConnect": "连接",
+  "splayerConnecting": "连接中…",
+  "splayerConnected": "已连接",
+  "splayerDisconnected": "未连接",
+  "splayerAutoRefresh": "每秒自动同步",
+  "splayerEndpointLabel": "服务地址",
+  "splayerEndpointHelp": "请先在 SPlayer 设置 → 外部 API 中开启服务。Android 设备需填写运行 SPlayer 的电脑局域网 IP。",
+  "splayerRefresh": "刷新",
+  "splayerNoTrack": "当前没有播放的曲目",
+  "splayerNoTrackHint": "在 SPlayer 中开始播放后，这里会显示曲目与播放控制。",
+  "splayerUnknownArtist": "未知艺术家",
+  "splayerPrevious": "上一曲",
+  "splayerNext": "下一曲",
+  "splayerStop": "停止",
+  "splayerStateIdle": "空闲",
+  "splayerStateLoading": "加载中",
+  "splayerStatePlaying": "播放中",
+  "splayerStatePaused": "已暂停",
+  "splayerStateStopped": "已停止",
+  "splayerTimeout": "连接超时，请检查地址与网络",
+  "splayerConnectionFailed": "无法连接 SPlayer，请确认外部 API 已开启且地址正确",
+  "splayerInvalidResponse": "SPlayer 返回了无法解析的内容",
+  "splayerHttpError": "请求失败（HTTP {status}）",
+  "@splayerHttpError": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "splayerServerError": "SPlayer 返回错误：{message}",
+  "@splayerServerError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "splayerInfoLine": "{name} {version} · WebSocket 连接 {clients}",
+  "@splayerInfoLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      },
+      "clients": {
+        "type": "int"
+      }
+    }
+  }
 }
