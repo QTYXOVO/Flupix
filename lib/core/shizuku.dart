@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 
 import 'platform_capabilities.dart';
 
-/// Shizuku 服务状态，供设置页与需要 Root 权限的工具共用。
+/// Shizuku 服务状态，供设置页与需要 Shizuku 的工具共用。
 class ShizukuStatus {
   const ShizukuStatus({
     required this.qqInstalled,
@@ -11,6 +11,7 @@ class ShizukuStatus {
     required this.permissionGranted,
     required this.isRoot,
     required this.cacheExists,
+    required this.cacheDenied,
     required this.uid,
   });
 
@@ -22,6 +23,7 @@ class ShizukuStatus {
       permissionGranted: map?['permissionGranted'] == true,
       isRoot: map?['isRoot'] == true,
       cacheExists: map?['cacheExists'] == true,
+      cacheDenied: map?['cacheDenied'] == true,
       uid: (map?['uid'] as num?)?.toInt() ?? -1,
     );
   }
@@ -32,11 +34,19 @@ class ShizukuStatus {
   final bool permissionGranted;
   final bool isRoot;
   final bool cacheExists;
+
+  /// 已授权但当前运行身份无法读取目标目录（通常为非 Root 的 shell 身份）。
+  final bool cacheDenied;
+
   final int uid;
 
-  /// 已运行、已授权且为 Root 模式时才可用于读取 QQ 缓存。
+  /// 已运行、已授权，且当前运行身份没有被目标目录拒绝访问时才可用。
+  /// 缓存是否存在由具体工具自行提示。
   bool get ready =>
-      shizukuInstalled && shizukuRunning && permissionGranted && isRoot;
+      shizukuInstalled &&
+      shizukuRunning &&
+      permissionGranted &&
+      !cacheDenied;
 }
 
 class ShizukuService {
@@ -51,6 +61,7 @@ class ShizukuService {
         permissionGranted: false,
         isRoot: false,
         cacheExists: false,
+        cacheDenied: false,
         uid: -1,
       );
     }

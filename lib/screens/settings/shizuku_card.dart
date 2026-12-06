@@ -105,7 +105,9 @@ class _ShizukuCardState extends State<ShizukuCard> with WidgetsBindingObserver {
     if (!status.shizukuRunning) return l10n.settingsShizukuNotRunning;
     if (!status.permissionGranted) return l10n.settingsShizukuNotGranted;
     if (!status.isRoot) {
-      return l10n.settingsShizukuInsufficient('${status.uid}');
+      return status.cacheDenied
+          ? l10n.settingsShizukuInsufficient('${status.uid}')
+          : l10n.settingsShizukuGrantedShell('${status.uid}');
     }
     return l10n.settingsShizukuGrantedRoot;
   }
@@ -122,7 +124,9 @@ class _ShizukuCardState extends State<ShizukuCard> with WidgetsBindingObserver {
       return l10n.settingsShizukuGrantHint;
     }
     if (!status.isRoot) {
-      return l10n.settingsShizukuRootHint;
+      if (status.cacheDenied) return l10n.settingsShizukuRootHint;
+      if (!status.cacheExists) return l10n.settingsShizukuShellNoCacheHint;
+      return l10n.settingsShizukuShellReadyHint;
     }
     return l10n.settingsShizukuReadyHint;
   }
@@ -281,7 +285,7 @@ class _ShizukuCardState extends State<ShizukuCard> with WidgetsBindingObserver {
                   status.shizukuInstalled &&
                   status.shizukuRunning &&
                   status.permissionGranted &&
-                  !status.isRoot)
+                  !status.ready)
                 FilledButton.tonalIcon(
                   onPressed: _openShizuku,
                   icon: const Icon(Icons.open_in_new, size: 18),

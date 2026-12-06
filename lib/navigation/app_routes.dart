@@ -17,6 +17,7 @@ import '../tools/eh/eh_reader_page.dart';
 import '../tools/eh/eh_tag_search_page.dart';
 import '../tools/pixiv_login_page.dart';
 import '../tools/puzzle/puzzle_crop_page.dart';
+import '../tools/qr/qr_scanner_page.dart';
 
 /// 应用内的页面跳转表。
 ///
@@ -126,5 +127,10 @@ abstract final class AppRoutes {
     return MaterialPageRoute<Rect>(
       builder: (_) => PuzzleCropPage(image: image, sourceName: sourceName),
     );
+  }
+
+  /// 相机扫描二维码，识别成功时返回二维码文本。
+  static Route<String> qrScanner() {
+    return MaterialPageRoute<String>(builder: (_) => const QrScannerPage());
   }
 }

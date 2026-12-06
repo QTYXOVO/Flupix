@@ -55,6 +55,10 @@ dependencies:
   url_launcher: ^6.3.3
   window_manager: ^0.6.0
   flutter_secure_storage: ^11.2.0
+  camera: ^0.12.2
+  camera_desktop: ^2.0.0
+  zxing2: ^0.2.4
+  desktop_drop: ^0.8.4
 
 dev_dependencies:
   flutter_test:

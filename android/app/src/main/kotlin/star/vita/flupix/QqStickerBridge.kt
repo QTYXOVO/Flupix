@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -31,9 +32,11 @@ import java.util.zip.CRC32
  */
 class QqStickerBridge(private val context: Context) : MethodChannel.MethodCallHandler {
 
-    private data class Sticker(val name: String, val size: Long, val thumb: String?)
+    private data class Sticker(val name: String, val size: Long, var thumb: String?)
 
     private data class Pack(val id: String, val stickers: List<Sticker>)
+
+    private data class ThumbFallback(val packId: String, val name: String, val sticker: Sticker)
 
     private data class ShellResult(val code: Int, val stdout: ByteArray, val stderr: ByteArray)
 
@@ -99,14 +102,12 @@ class QqStickerBridge(private val context: Context) : MethodChannel.MethodCallHa
             granted = false
             uid = -1
         }
-        var cacheExists = false
-        if (running && granted && uid == 0) {
-            cacheExists = try {
-                val out = shell("test -d '$STICKER_BASE' && echo 1 || echo 0")
-                out.stdout.toString(Charsets.UTF_8).trim() == "1"
-            } catch (_: Throwable) {
-                false
-            }
+        // 不写死运行身份，直接探测当前 uid 是否真的能读取目标目录。
+        // QQ 未安装时无需探测，既省去一次 shell 调用也避免误报权限不足。
+        val cacheState = when {
+            !running || !granted -> null
+            !qqInstalled -> CacheState.MISSING
+            else -> probeStickerCache()
         }
         return mapOf(
             "qqInstalled" to qqInstalled,
@@ -115,7 +116,8 @@ class QqStickerBridge(private val context: Context) : MethodChannel.MethodCallHa
             "permissionGranted" to granted,
             "uid" to uid,
             "isRoot" to (uid == 0),
-            "cacheExists" to cacheExists,
+            "cacheExists" to (cacheState == CacheState.READABLE),
+            "cacheDenied" to (cacheState == CacheState.DENIED),
             "androidSdk" to Build.VERSION.SDK_INT,
         )
     }
@@ -143,9 +145,7 @@ class QqStickerBridge(private val context: Context) : MethodChannel.MethodCallHa
     }
 
     private fun scanPacks(): Map<String, Any?> {
-        if (!hasRootShizuku()) {
-            throw IllegalStateException("请先通过 Root 启动 Shizuku 并完成授权")
-        }
+        requireStickerAccess()
         val thumbRoot = File(context.cacheDir, "qq_stickers")
         val thumbRootPath = thumbRoot.absolutePath
         val cmd = """
@@ -166,6 +166,7 @@ class QqStickerBridge(private val context: Context) : MethodChannel.MethodCallHa
               done
               mkdir -p "${'$'}CACHE/${'$'}id"
               cp "${'$'}d"*_thu.png "${'$'}CACHE/${'$'}id/" 2>/dev/null
+              cp "${'$'}d"*_aio.png "${'$'}CACHE/${'$'}id/" 2>/dev/null
             done
             chmod -R 755 "${'$'}CACHE"
             find "${'$'}CACHE" -type f -exec chmod 644 {} + 2>/dev/null
@@ -196,6 +197,7 @@ class QqStickerBridge(private val context: Context) : MethodChannel.MethodCallHa
         }
 
         val packs = mutableListOf<Pack>()
+        val fallbacks = mutableListOf<ThumbFallback>()
         for ((packId, files) in filesByPack) {
             val mains = files.filter { (name, _) ->
                 !name.endsWith("_thu.png") && !name.endsWith("_aio.png") && !name.startsWith(".")
@@ -203,24 +205,34 @@ class QqStickerBridge(private val context: Context) : MethodChannel.MethodCallHa
             if (mains.isEmpty()) continue
             val thumbNames = files.asSequence()
                 .map { it.first }
-                .filter { it.endsWith("_thu.png") }
+                .filter {
+                    it.endsWith("_thu.png") || it.endsWith("_aio.png")
+                }
                 .toSet()
             val stickers = mains.map { (name, size) ->
                 val candidates = listOf(
                     "${name}_thu.png",
                     "${name.substringBeforeLast('.')}_thu.png",
+                    "${name}_aio.png",
+                    "${name.substringBeforeLast('.')}_aio.png",
                 )
                 val thumbName = candidates.firstOrNull { it in thumbNames }
                 val thumbFile = thumbName?.let { File(thumbRoot, "$packId/$it") }
-                Sticker(
-                    name = name,
-                    size = size,
-                    thumb = if (thumbFile?.exists() == true) thumbFile.absolutePath else null,
-                )
+                val sticker = Sticker(name = name, size = size, thumb = null)
+                val prepared = thumbFile?.let { prepareThumb(it) }
+                if (prepared != null) {
+                    sticker.thumb = prepared.absolutePath
+                } else {
+                    // 缩略图缺失或损坏时，回退用主表情文件生成预览。
+                    fallbacks.add(ThumbFallback(packId, name, sticker))
+                }
+                sticker
             }.sortedBy { it.name }
             packs.add(Pack(packId, stickers))
         }
         packs.sortWith(compareBy({ it.id.toLongOrNull() ?: Long.MAX_VALUE }, { it.id }))
+        buildFallbackThumbs(fallbacks)
+        cleanupThumbs(thumbRoot, packs)
 
         return mapOf(
             "cacheDir" to thumbRootPath,
@@ -239,13 +251,149 @@ class QqStickerBridge(private val context: Context) : MethodChannel.MethodCallHa
         )
     }
 
+    /**
+     * 校验缓存中的预览图：明文图片直接使用；被混淆的文件头会还原后
+     * 写入应用自身创建的新文件；无法解码的文件返回 null，交由主表情兜底。
+     *
+     * 修复结果不写回 Shizuku 拷贝出来的原文件，避免依赖 666 之类的宽权限。
+     */
+    private fun prepareThumb(file: File): File? {
+        return try {
+            if (!file.isFile || file.length() < 8) return null
+            val head = ByteArray(12)
+            file.inputStream().use { stream ->
+                var read = 0
+                while (read < head.size) {
+                    val count = stream.read(head, read, head.size - read)
+                    if (count <= 0) break
+                    read += count
+                }
+            }
+            val usable = when {
+                isPlainImage(head) -> file
+                isObfuscatedPng(head) -> {
+                    val decoded = decodePng(file.readBytes()) ?: return null
+                    writeRepaired(file, decoded)
+                }
+                isObfuscatedGif(head) -> {
+                    val raw = file.readBytes()
+                    if (raw.size < 6) return null
+                    for (index in intArrayOf(1, 3, 5)) {
+                        raw[index] = (raw[index].toInt() xor 0x01).toByte()
+                    }
+                    writeRepaired(file, raw)
+                }
+                else -> return null
+            }
+            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(usable.absolutePath, options)
+            if (options.outWidth > 0 && options.outHeight > 0) usable else null
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /** 把修复后的内容写入应用自己创建的文件，避免对 Shizuku 拷贝文件写入权限的依赖。 */
+    private fun writeRepaired(source: File, bytes: ByteArray): File {
+        val repaired = File(source.parentFile, "${source.name}.fixed")
+        repaired.writeBytes(bytes)
+        return repaired
+    }
+
+    /** 删除本次扫描未被任何表情引用的缓存图片，避免多余的全尺寸预览占用空间。 */
+    private fun cleanupThumbs(root: File, packs: List<Pack>) {
+        val used = HashSet<String>()
+        for (pack in packs) {
+            for (sticker in pack.stickers) {
+                sticker.thumb?.let { used.add(it) }
+            }
+        }
+        try {
+            root.walkTopDown()
+                .filter { it.isFile && it.absolutePath !in used }
+                .forEach { it.delete() }
+        } catch (_: Throwable) {
+        }
+    }
+
+    /** 没有可用缩略图时，把主表情文件复制到缓存并修复文件头，直接作为预览。 */
+    private fun buildFallbackThumbs(fallbacks: List<ThumbFallback>) {
+        if (fallbacks.isEmpty()) return
+        for ((packId, jobs) in fallbacks.groupBy { it.packId }) {
+            val cacheDir = File(context.cacheDir, "qq_stickers/$packId")
+            val quoted = jobs.joinToString(" ") { "'${it.name}'" }
+            val cmd = """
+                SRC='$STICKER_BASE/$packId'
+                DST='${cacheDir.absolutePath}'
+                mkdir -p "${'$'}DST"
+                for n in $quoted; do
+                  [ -f "${'$'}SRC/${'$'}n" ] || continue
+                  cp "${'$'}SRC/${'$'}n" "${'$'}DST/${'$'}n" 2>/dev/null || true
+                done
+                chmod 755 "${'$'}DST"
+                find "${'$'}DST" -type f -exec chmod 644 {} + 2>/dev/null
+            """.trimIndent()
+            try {
+                shell(cmd)
+            } catch (_: Throwable) {
+            }
+            for (job in jobs) {
+                val file = File(cacheDir, job.name)
+                val prepared = prepareThumb(file)
+                if (prepared != null) {
+                    job.sticker.thumb = prepared.absolutePath
+                } else if (file.exists()) {
+                    file.delete()
+                }
+            }
+        }
+    }
+
+    private fun isPlainImage(head: ByteArray): Boolean {
+        if (head.size >= 8 &&
+            head[0] == 0x89.toByte() && head[1] == 0x50.toByte() &&
+            head[2] == 0x4E.toByte() && head[3] == 0x47.toByte()
+        ) {
+            return true
+        }
+        if (head.size >= 3 &&
+            head[0] == 0x47.toByte() && head[1] == 0x49.toByte() && head[2] == 0x46.toByte()
+        ) {
+            return true
+        }
+        if (head.size >= 3 &&
+            head[0] == 0xFF.toByte() && head[1] == 0xD8.toByte() && head[2] == 0xFF.toByte()
+        ) {
+            return true
+        }
+        if (head.size >= 12 &&
+            head[0] == 0x52.toByte() && head[1] == 0x49.toByte() &&
+            head[2] == 0x46.toByte() && head[3] == 0x46.toByte() &&
+            head[8] == 0x57.toByte() && head[9] == 0x45.toByte() &&
+            head[10] == 0x42.toByte() && head[11] == 0x50.toByte()
+        ) {
+            return true
+        }
+        return false
+    }
+
+    private fun isObfuscatedPng(head: ByteArray): Boolean {
+        return head.size >= 4 &&
+            head[0] == 0x89.toByte() && head[1] == 0x51.toByte() &&
+            head[2] == 0x4F.toByte() && head[3] == 0x46.toByte()
+    }
+
+    private fun isObfuscatedGif(head: ByteArray): Boolean {
+        return head.size >= 3 &&
+            head[0] == 0x47.toByte() && head[1] == 0x48.toByte() &&
+            head[2] == 0x46.toByte()
+    }
+
     private fun saveStickers(call: MethodCall): Map<String, Any?> {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             throw IllegalStateException("保存到相册需要 Android 10 及以上系统")
         }
-        if (!hasRootShizuku()) {
-            throw IllegalStateException("请先通过 Root 启动 Shizuku 并完成授权")
-        }
+        requireStickerAccess()
 
         val args = call.arguments as? Map<*, *>
         val rawGroups = args?.get("groups") as? List<*> ?: emptyList<Any>()
@@ -401,13 +549,59 @@ class QqStickerBridge(private val context: Context) : MethodChannel.MethodCallHa
         return -1
     }
 
-    private fun hasRootShizuku(): Boolean {
+    private fun hasShizukuPermission(): Boolean {
         return try {
             Shizuku.pingBinder() &&
-                Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED &&
-                Shizuku.getUid() == 0
+                Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
         } catch (_: Throwable) {
             false
+        }
+    }
+
+    private enum class CacheState { READABLE, MISSING, DENIED }
+
+    /**
+     * 以实际执行结果判断缓存目录状态，不做 uid 白名单判断。
+     * 先探测表情目录本身；失败时再看 QQ 的 Android/data 目录是否可读，
+     * 可读说明只是没有缓存，不可读则是权限限制。
+     */
+    private fun probeStickerCache(): CacheState {
+        // 一次 shell 调用完成两级探测：能列出目录内容才算可读，
+        // 仅目录存在但缺少 r 权限时不能当作有缓存。
+        val cmd = """
+            if ls -A '$STICKER_BASE' >/dev/null 2>&1; then
+              echo readable
+            elif ls -d '$QQ_DATA_DIR' >/dev/null 2>&1; then
+              echo missing
+            else
+              echo unknown
+            fi
+        """.trimIndent()
+        return try {
+            when (shell(cmd).stdout.toString(Charsets.UTF_8).trim()) {
+                "readable" -> CacheState.READABLE
+                "missing" -> CacheState.MISSING
+                // Root 身份不存在目录级权限问题，探测失败即视为没有缓存。
+                "unknown" -> if (Shizuku.getUid() == 0) CacheState.MISSING else CacheState.DENIED
+                else -> CacheState.DENIED
+            }
+        } catch (_: Throwable) {
+            CacheState.DENIED
+        }
+    }
+
+    private fun requireStickerAccess() {
+        if (!hasShizukuPermission()) {
+            throw IllegalStateException("请先启动 Shizuku 并完成授权")
+        }
+        when (probeStickerCache()) {
+            CacheState.READABLE -> Unit
+            CacheState.MISSING -> throw IllegalStateException(
+                "未找到 QQ 表情缓存，请先在 QQ 中加载表情"
+            )
+            CacheState.DENIED -> throw IllegalStateException(
+                "无法读取 QQ 私有缓存目录，请改用 Root 模式启动 Shizuku（uid=0）"
+            )
         }
     }
 
@@ -467,8 +661,10 @@ class QqStickerBridge(private val context: Context) : MethodChannel.MethodCallHa
         private const val CHANNEL = "flupix/shizuku"
         private const val QQ_PACKAGE = "com.tencent.mobileqq"
         private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
+        private const val QQ_DATA_DIR =
+            "/sdcard/Android/data/com.tencent.mobileqq"
         private const val STICKER_BASE =
-            "/sdcard/Android/data/com.tencent.mobileqq/Tencent/MobileQQ/.emotionsm"
+            "$QQ_DATA_DIR/Tencent/MobileQQ/.emotionsm"
         private const val PERMISSION_REQUEST_CODE = 233
         private val PACK_ID = Regex("^[0-9A-Za-z_-]{1,64}$")
         private val SAFE_NAME = Regex("^[0-9A-Za-z._-]{1,128}$")

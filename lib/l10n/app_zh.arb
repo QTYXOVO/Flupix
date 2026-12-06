@@ -58,7 +58,7 @@
   "homeShizukuNotInstalled": "未安装 Shizuku。请先安装 Shizuku，再到设置中完成授权。",
   "homeShizukuNotRunning": "Shizuku 未运行。请打开 Shizuku 并通过 Root 启动服务，再到设置中授权。",
   "homeShizukuNotGranted": "尚未授权 Flupix 使用 Shizuku，请前往设置完成授权。",
-  "homeShizukuNotRoot": "Shizuku 当前不是 Root 模式，请以 Root 启动后到设置中授权。",
+  "homeShizukuNotRoot": "Shizuku 当前运行身份无法读取所需目录，请在 Shizuku 中改用 Root 启动。",
   "homeShizukuGoSettingsHint": "请前往设置完成 Shizuku 授权。",
   "homeShizukuGoSettings": "去设置",
   "categoryConvert": "转换",
@@ -85,14 +85,14 @@
   "toolAudioConvertDesc": "MP3、WAV、FLAC、M4A 等格式互转",
   "toolPasswordTitle": "密码生成",
   "toolPasswordDesc": "安全随机密码与强度评估",
-  "toolQrTitle": "二维码生成",
-  "toolQrDesc": "将文本生成可扫描的二维码",
+  "toolQrTitle": "二维码工具",
+  "toolQrDesc": "生成二维码，或从图片与相机解析",
   "toolMetronomeTitle": "节拍器",
   "toolMetronomeDesc": "BPM 调节、拍号重音、点击测速与可视节拍",
   "toolPuzzleTitle": "数字华容道",
   "toolPuzzleDesc": "自定义图片与 1:1 裁切，支持 3×3 至 5×5",
   "toolQqStickerTitle": "QQ 表情包",
-  "toolQqStickerDesc": "借助 Shizuku Root 权限，从 QQ 缓存保存表情到相册",
+  "toolQqStickerDesc": "借助 Shizuku 从 QQ 缓存保存表情到相册",
   "toolEhTitle": "E-Hentai",
   "toolEhDesc": "搜索、浏览与阅读 E-Hentai / ExHentai 图库",
   "toolPixivTitle": "Pixiv Token",
@@ -208,7 +208,7 @@
   "settingsProxyDirect": "已切换为直连",
   "settingsProxySystemMissing": "未检测到已启用的系统代理，请先开启代理软件",
   "settingsShizukuTitle": "Shizuku 授权",
-  "settingsShizukuDescription": "需要 Root 权限的工具会通过 Shizuku 读取应用私有数据。",
+  "settingsShizukuDescription": "需要读取应用私有数据的工具会通过 Shizuku 完成操作。",
   "settingsShizukuChecking": "正在检测 Shizuku…",
   "settingsShizukuError": "无法读取 Shizuku 状态，请确认设备为 Android 且已安装 Shizuku。",
   "settingsShizukuGrant": "授权 Shizuku",
@@ -216,6 +216,14 @@
   "settingsShizukuOpen": "打开 Shizuku",
   "settingsShizukuRefresh": "重新检测",
   "settingsShizukuGrantedRoot": "已授权（Root）",
+  "settingsShizukuGrantedShell": "已授权（uid={uid}）",
+  "@settingsShizukuGrantedShell": {
+    "placeholders": {
+      "uid": {
+        "type": "String"
+      }
+    }
+  },
   "settingsShizukuNotInstalled": "未安装 Shizuku",
   "settingsShizukuNotRunning": "Shizuku 未运行",
   "settingsShizukuNotGranted": "未授权",
@@ -232,6 +240,8 @@
   "settingsShizukuGrantHint": "允许 Flupix 访问 Shizuku 后才能读取 QQ 表情缓存。",
   "settingsShizukuRootHint": "请停止 Shizuku，并以 Root（uid=0）重新启动。",
   "settingsShizukuReadyHint": "Flupix 已获得 Root 权限，可用于需要 Shizuku 的工具。",
+  "settingsShizukuShellReadyHint": "当前运行身份已可访问所需目录，可直接使用 Shizuku 工具。",
+  "settingsShizukuShellNoCacheHint": "已获得 Shizuku 授权，但暂未找到可读取的数据，请先在对应应用中生成数据。",
   "settingsShizukuGrantedMessage": "Shizuku 授权成功",
   "settingsShizukuDeniedMessage": "Shizuku 授权被拒绝",
   "settingsShizukuRequestFailed": "请求授权失败：{error}",
@@ -889,13 +899,13 @@
   "qqStickerQqMissing": "未检测到 QQ",
   "qqStickerQqMissingDetail": "本工具读取 QQ 的表情缓存，请先安装并登录 QQ。",
   "qqStickerShizukuMissing": "未安装 Shizuku",
-  "qqStickerShizukuMissingDetail": "需要 Shizuku（Root 模式）才能访问 QQ 的私有缓存目录。",
+  "qqStickerShizukuMissingDetail": "需要 Shizuku 授权才能访问 QQ 的私有缓存目录。",
   "qqStickerShizukuStopped": "Shizuku 未运行",
-  "qqStickerShizukuStoppedDetail": "请在设置中打开并启动 Shizuku（Root 模式）。",
+  "qqStickerShizukuStoppedDetail": "请在设置中打开并启动 Shizuku。",
   "qqStickerShizukuDenied": "等待 Shizuku 授权",
   "qqStickerShizukuDeniedDetail": "请前往设置完成 Shizuku 授权。",
   "qqStickerShizukuInsufficient": "Shizuku 权限不足",
-  "qqStickerShizukuInsufficientDetail": "当前以 uid={uid} 运行，请在设置中改为 Root（uid=0）启动。",
+  "qqStickerShizukuInsufficientDetail": "当前以 uid={uid} 运行，但无法读取 QQ 私有缓存目录，请改用 Root（uid=0）启动。",
   "@qqStickerShizukuInsufficientDetail": {
     "placeholders": {
       "uid": {
@@ -906,7 +916,7 @@
   "qqStickerNoCache": "未找到 QQ 表情缓存",
   "qqStickerNoCacheDetail": "请先在 QQ 中打开表情面板并加载表情，再重新检测。",
   "qqStickerReady": "环境就绪",
-  "qqStickerReadyHintEmpty": "已取得 Root 权限，可以扫描 QQ 表情缓存。",
+  "qqStickerReadyHintEmpty": "已可访问 QQ 缓存目录，可以扫描表情。",
   "qqStickerReadyHintCount": "已读取 {count} 个表情包，可勾选后保存。",
   "@qqStickerReadyHintCount": {
     "placeholders": {
@@ -985,7 +995,7 @@
   "passwordStrengthFair": "一般",
   "passwordStrengthStrong": "强",
   "passwordStrengthVeryStrong": "很强",
-  "qrSubtitle": "输入文本即可生成可扫描的二维码",
+  "qrSubtitle": "生成二维码，支持从图片或相机解析",
   "qrContentLabel": "二维码内容",
   "qrContentHint": "支持文本、网址、联系方式等",
   "qrEmptyTip": "输入内容后生成二维码",
@@ -1018,6 +1028,40 @@
   },
   "qrUseThemeColor": "使用主题色",
   "qrUseThemeColorHint": "开启后二维码模块使用当前主题主色",
+  "qrModeGenerate": "生成",
+  "qrModeDecode": "解析",
+  "qrDecodeTip": "选择含二维码的图片，或使用相机实时扫描，识别结果会显示在这里。",
+  "qrDecodeDropHint": "将图片拖到这里解析",
+  "qrDecodeDropFormats": "支持 JPG、PNG、WebP 等常见图片格式，也可以使用下方按钮",
+  "qrDecodeDropNotImage": "请拖入图片文件",
+  "qrDecodeEmptyHint": "识别结果会显示在这里",
+  "qrDecodePickImage": "从图片解析",
+  "qrDecodeUseCamera": "相机扫描",
+  "qrDecodeResultTitle": "解析结果",
+  "qrDecodeSourceImage": "图片",
+  "qrDecodeSourceCamera": "相机",
+  "qrDecodeOpen": "打开",
+  "qrDecodeNotFound": "未识别到二维码，请尝试更清晰的图片",
+  "qrDecodeImageFailed": "读取图片失败：{error}",
+  "@qrDecodeImageFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "qrDecodeCameraFailed": "相机不可用：{error}",
+  "@qrDecodeCameraFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "qrScanTitle": "扫描二维码",
+  "qrScanHint": "将二维码放入取景框，识别成功后自动返回",
+  "qrScanNoCamera": "未找到可用的相机",
+  "qrScanRetry": "重试",
   "pixivTokenSubtitle": "OAuth 登录获取与刷新令牌",
   "pixivLoginTitle": "登录 pixiv",
   "pixivLoginCancelled": "已取消登录",

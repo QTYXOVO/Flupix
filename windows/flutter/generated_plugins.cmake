@@ -4,6 +4,8 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
+  camera_desktop
+  desktop_drop
   flutter_inappwebview_windows
   flutter_secure_storage_windows
   url_launcher_windows

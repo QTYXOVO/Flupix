@@ -44,9 +44,9 @@ class _QqStickerPageState extends State<QqStickerPage> {
     if (status['shizukuInstalled'] != true) return 'not_installed';
     if (status['shizukuRunning'] != true) return 'stopped';
     if (status['permissionGranted'] != true) return 'denied';
-    if (status['isRoot'] != true) return 'shell';
-    if (status['cacheExists'] != true) return 'no_cache';
-    return 'ready';
+    if (status['cacheExists'] == true) return 'ready';
+    if (status['cacheDenied'] == true) return 'shell';
+    return 'no_cache';
   }
 
   Future<void> _loadStatus({bool quiet = false}) async {
@@ -669,8 +669,10 @@ class _Thumb extends StatelessWidget {
       File(source),
       fit: BoxFit.contain,
       gaplessPlayback: true,
+      cacheWidth: 192,
+      filterQuality: FilterQuality.low,
       errorBuilder: (_, _, _) => Icon(
-        Icons.broken_image_outlined,
+        Icons.emoji_emotions_outlined,
         size: iconSize,
         color: scheme.onSurfaceVariant,
       ),

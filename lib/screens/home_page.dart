@@ -88,7 +88,7 @@ class _HomePageState extends State<HomePage> {
     if (!status.permissionGranted) {
       return l10n.homeShizukuNotGranted;
     }
-    if (!status.isRoot) {
+    if (status.cacheDenied) {
       return l10n.homeShizukuNotRoot;
     }
     return l10n.homeShizukuGoSettingsHint;
