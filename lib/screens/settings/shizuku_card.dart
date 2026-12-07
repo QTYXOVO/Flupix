@@ -138,11 +138,42 @@ class _ShizukuCardState extends State<ShizukuCard> with WidgetsBindingObserver {
     final textTheme = Theme.of(context).textTheme;
     final status = _status;
     final ready = status?.ready ?? false;
+    final canGrant =
+        !_loadingStatus &&
+        status != null &&
+        status.shizukuInstalled &&
+        status.shizukuRunning &&
+        !status.permissionGranted;
+    final canOpen =
+        !_loadingStatus &&
+        status != null &&
+        status.shizukuInstalled &&
+        (!status.shizukuRunning || (status.permissionGranted && !status.ready));
 
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (_loadingStatus)
+            _ShizukuStatusBanner(
+              loading: true,
+              title: l10n.settingsShizukuChecking,
+            )
+          else if (status == null)
+            _ShizukuStatusBanner(
+              title: l10n.settingsShizukuError,
+              icon: Icons.error_outline_rounded,
+            )
+          else
+            _ShizukuStatusBanner(
+              ready: ready,
+              title: _statusLabel(status),
+              detail: _statusDetail(status),
+              icon: ready
+                  ? Icons.verified_outlined
+                  : Icons.warning_amber_rounded,
+            ),
+          const SizedBox(height: 16),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -176,127 +207,128 @@ class _ShizukuCardState extends State<ShizukuCard> with WidgetsBindingObserver {
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          if (_loadingStatus)
-            Row(
-              children: [
-                const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+          const SizedBox(height: 18),
+          if (canGrant)
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: FilledButton.icon(
+                onPressed: _requesting ? null : _requestPermission,
+                icon: _requesting
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.key, size: 18),
+                label: Text(
+                  _requesting
+                      ? l10n.settingsShizukuGranting
+                      : l10n.settingsShizukuGrant,
                 ),
-                const SizedBox(width: 10),
-                Text(
-                  l10n.settingsShizukuChecking,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            )
-          else if (status == null)
-            Text(
-              l10n.settingsShizukuError,
-              style: textTheme.bodySmall?.copyWith(color: scheme.error),
+              ),
+            ),
+          if (canGrant && canOpen) const SizedBox(height: 10),
+          if (canOpen)
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: FilledButton.tonalIcon(
+                onPressed: _openShizuku,
+                icon: const Icon(Icons.open_in_new, size: 18),
+                label: Text(l10n.settingsShizukuOpen),
+              ),
+            ),
+          if (canGrant || canOpen) const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            height: 46,
+            child: OutlinedButton.icon(
+              onPressed: _loadingStatus ? null : _loadShizukuStatus,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: Text(l10n.settingsShizukuRefresh),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShizukuStatusBanner extends StatelessWidget {
+  const _ShizukuStatusBanner({
+    required this.title,
+    this.detail,
+    this.icon,
+    this.ready = false,
+    this.loading = false,
+  });
+
+  final String title;
+  final String? detail;
+  final IconData? icon;
+  final bool ready;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final background = loading
+        ? scheme.surfaceContainerHighest
+        : ready
+        ? scheme.primaryContainer
+        : scheme.errorContainer;
+    final foreground = loading
+        ? scheme.onSurfaceVariant
+        : ready
+        ? scheme.onPrimaryContainer
+        : scheme.onErrorContainer;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (loading)
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: foreground,
+              ),
             )
           else
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: ready
-                    ? scheme.primaryContainer
-                    : scheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    ready ? Icons.verified_outlined : Icons.gpp_maybe_outlined,
-                    size: 20,
-                    color: ready
-                        ? scheme.onPrimaryContainer
-                        : scheme.onSurfaceVariant,
+            Icon(icon, size: 20, color: foreground),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: foreground,
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _statusLabel(status),
-                          style: textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: ready ? scheme.onPrimaryContainer : null,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _statusDetail(status),
-                          style: textTheme.bodySmall?.copyWith(
-                            color: ready
-                                ? scheme.onPrimaryContainer
-                                : scheme.onSurfaceVariant,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
+                ),
+                if (detail != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    detail!,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: foreground.withValues(alpha: 0.9),
+                      height: 1.4,
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              if (!_loadingStatus &&
-                  status != null &&
-                  status.shizukuInstalled &&
-                  status.shizukuRunning &&
-                  !status.permissionGranted)
-                FilledButton.icon(
-                  onPressed: _requesting ? null : _requestPermission,
-                  icon: _requesting
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.key, size: 18),
-                  label: Text(
-                    _requesting
-                        ? l10n.settingsShizukuGranting
-                        : l10n.settingsShizukuGrant,
-                  ),
-                ),
-              if (!_loadingStatus &&
-                  status != null &&
-                  status.shizukuInstalled &&
-                  !status.shizukuRunning)
-                FilledButton.tonalIcon(
-                  onPressed: _openShizuku,
-                  icon: const Icon(Icons.open_in_new, size: 18),
-                  label: Text(l10n.settingsShizukuOpen),
-                ),
-              if (!_loadingStatus &&
-                  status != null &&
-                  status.shizukuInstalled &&
-                  status.shizukuRunning &&
-                  status.permissionGranted &&
-                  !status.ready)
-                FilledButton.tonalIcon(
-                  onPressed: _openShizuku,
-                  icon: const Icon(Icons.open_in_new, size: 18),
-                  label: Text(l10n.settingsShizukuOpen),
-                ),
-              OutlinedButton.icon(
-                onPressed: _loadingStatus ? null : _loadShizukuStatus,
-                icon: const Icon(Icons.refresh, size: 18),
-                label: Text(l10n.settingsShizukuRefresh),
-              ),
-            ],
           ),
         ],
       ),

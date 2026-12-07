@@ -4,6 +4,9 @@
     <!-- 二维码工具使用相机实时扫描。 -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <!-- 音调检测器使用麦克风采集实时音频。 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <!-- SPlayer 本地 API 使用明文 HTTP，需允许明文流量。 -->
     <application
         android:label="Flupix"

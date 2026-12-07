@@ -1,12 +1,20 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/app_settings.dart';
+import '../core/platform_capabilities.dart';
 import '../core/shizuku.dart';
 import '../data/tool_registry.dart';
 import '../l10n/l10n.dart';
 import '../models/tool_item.dart';
 import '../navigation/app_routes.dart';
-import '../widgets/ui_kit.dart';
+import '../widgets/app_search_field.dart';
+import '../widgets/app_sidebar.dart';
+import 'home/embedded_tool_host.dart';
+import 'home/home_widgets.dart';
+import 'home/tool_cards.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.settings});
@@ -19,6 +27,14 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   ToolCategory? _filter;
+  String _query = '';
+  bool _wideLayout = true;
+  ToolItem? _activeTool;
+
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _wideSearchFocus = FocusNode();
+  final FocusNode _compactSearchFocus = FocusNode();
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -38,6 +54,10 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     widget.settings.removeListener(_handleSettingsChanged);
+    _searchController.dispose();
+    _wideSearchFocus.dispose();
+    _compactSearchFocus.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -45,15 +65,84 @@ class _HomePageState extends State<HomePage> {
     if (mounted) setState(() {});
   }
 
-  int _columnsFor(double width) {
-    if (width >= 1320) return 5;
-    if (width >= 1000) return 4;
-    if (width >= 700) return 3;
-    return 2;
+  List<ToolItem> _availablePool() {
+    final showDisabled = widget.settings.showDisabledTools;
+    return allTools
+        .where((tool) => showDisabled || tool.isAvailableOnCurrentPlatform)
+        .toList();
+  }
+
+  List<ToolCategory> _categoriesFor(List<ToolItem> pool) {
+    return ToolCategory.values
+        .where((category) => pool.any((tool) => tool.category == category))
+        .toList();
+  }
+
+  List<ToolItem> _searchTools(List<ToolItem> tools, AppLocalizations l10n) {
+    final query = _query.trim().toLowerCase();
+    if (query.isEmpty) return tools;
+    return tools
+        .where(
+          (tool) => '${tool.title(l10n)} ${tool.subtitle(l10n)}'
+              .toLowerCase()
+              .contains(query),
+        )
+        .toList();
+  }
+
+  List<ToolItem> _favoritesFor(List<ToolItem> pool) {
+    final byId = {for (final tool in allTools) tool.id: tool};
+    final favorites = <ToolItem>[];
+    for (final id in widget.settings.favoriteTools) {
+      final tool = byId[id];
+      if (tool != null && pool.contains(tool)) favorites.add(tool);
+    }
+    return favorites;
+  }
+
+  void _setFilter(ToolCategory? category) {
+    setState(() {
+      _filter = category;
+      _activeTool = null;
+    });
+  }
+
+  void _onQueryChanged(String value) {
+    setState(() {
+      _query = value;
+      _activeTool = null;
+    });
+  }
+
+  void _focusSearch() {
+    final node = AppCapabilities.isDesktop && _wideLayout
+        ? _wideSearchFocus
+        : _compactSearchFocus;
+    node.requestFocus();
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  Future<void> _openSettings() async {
+    await Navigator.of(context).push(AppRoutes.settings(widget.settings));
   }
 
   void _pushTool(ToolItem tool) {
+    if (AppCapabilities.isDesktop && _wideLayout) {
+      setState(() => _activeTool = tool);
+      return;
+    }
     Navigator.of(context).push(AppRoutes.tool(tool.builder));
+  }
+
+  void _closeTool() {
+    if (_activeTool == null) return;
+    setState(() => _activeTool = null);
   }
 
   Future<void> _openTool(ToolItem tool) async {
@@ -113,253 +202,593 @@ class _HomePageState extends State<HomePage> {
       ),
     );
     if (goSettings != true || !mounted) return;
-    await Navigator.of(context).push(AppRoutes.settings(widget.settings));
+    await _openSettings();
   }
+
+  Future<void> _showCategorySheet(List<ToolCategory> categories) async {
+    final l10n = context.l10n;
+    final current = _filter;
+    final result = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final scheme = Theme.of(sheetContext).colorScheme;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    l10n.homeCategorySheetTitle,
+                    style: Theme.of(sheetContext).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.apps_rounded),
+                title: Text(l10n.homeFilterAll),
+                trailing: current == null
+                    ? Icon(Icons.check_rounded, color: scheme.primary)
+                    : null,
+                onTap: () => Navigator.of(sheetContext).pop('all'),
+              ),
+              for (final category in categories)
+                ListTile(
+                  leading: Icon(_categoryIcon(category)),
+                  title: Text(category.label),
+                  trailing: current == category
+                      ? Icon(Icons.check_rounded, color: scheme.primary)
+                      : null,
+                  onTap: () => Navigator.of(sheetContext).pop(category.name),
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+    if (result == null || !mounted) return;
+    if (result == 'all') {
+      _setFilter(null);
+      return;
+    }
+    _setFilter(
+      ToolCategory.values.firstWhere((category) => category.name == result),
+    );
+  }
+
+  Future<void> _showToolActions(ToolItem tool) async {
+    final l10n = context.l10n;
+    final favorite = widget.settings.isFavorite(tool.id);
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(tool.icon),
+              title: Text(
+                tool.title(l10n),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: Text(tool.subtitle(l10n)),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              leading: Icon(
+                favorite ? Icons.push_pin : Icons.push_pin_outlined,
+              ),
+              title: Text(
+                favorite ? l10n.homeFavoriteRemove : l10n.homeFavoriteAdd,
+              ),
+              onTap: () => Navigator.of(sheetContext).pop('toggle'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (action == 'toggle' && mounted) _toggleFavorite(tool);
+  }
+
+  void _toggleFavorite(ToolItem tool) {
+    final l10n = context.l10n;
+    final removing = widget.settings.isFavorite(tool.id);
+    widget.settings.toggleFavorite(tool.id);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            removing ? l10n.homeFavoriteRemoved : l10n.homeFavoriteAdded,
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  IconData _categoryIcon(ToolCategory category) => switch (category) {
+    ToolCategory.convert => Icons.swap_horiz_rounded,
+    ToolCategory.text => Icons.text_fields_rounded,
+    ToolCategory.generate => Icons.auto_awesome_rounded,
+    ToolCategory.other => Icons.widgets_rounded,
+  };
 
   @override
   Widget build(BuildContext context) {
+    return AppCapabilities.isDesktop
+        ? _buildDesktop(context)
+        : _buildMobile(context);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 移动端
+  // ---------------------------------------------------------------------------
+
+  Widget _buildMobile(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final showDisabled = widget.settings.showDisabledTools;
-    final pool = allTools
-        .where((tool) => showDisabled || tool.isAvailableOnCurrentPlatform)
-        .toList();
-    final categories = ToolCategory.values
-        .where((category) => pool.any((tool) => tool.category == category))
-        .toList();
+    final pool = _availablePool();
+    final categories = _categoriesFor(pool);
     final filter = categories.contains(_filter) ? _filter : null;
-    final tools = filter == null
+    final scoped = filter == null
         ? pool
         : pool.where((tool) => tool.category == filter).toList();
+    final tools = _searchTools(scoped, l10n);
+    final favorites = _favoritesFor(pool);
+    final showFavorites =
+        _query.trim().isEmpty && filter == null && favorites.isNotEmpty;
 
-    return Scaffold(
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final columns = _columnsFor(constraints.maxWidth);
-          return CustomScrollView(
-            slivers: [
-              SliverAppBar.large(
-                title: const Text('Flupix'),
-                actions: [
-                  IconButton(
-                    tooltip: l10n.commonSettings,
-                    icon: const Icon(Icons.settings_outlined),
-                    onPressed: () {
-                      Navigator.of(context)
-                          .push(AppRoutes.settings(widget.settings));
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                ],
+    final slivers = <Widget>[
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        sliver: SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppSearchField(
+                controller: _searchController,
+                focusNode: _compactSearchFocus,
+                hintText: l10n.homeSearchHint,
+                dense: true,
+                onChanged: _onQueryChanged,
               ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.homeSubtitle,
-                        style: textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.homeToolCount(tools.length),
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 44,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    children: [
-                      _FilterChip(
-                        label: l10n.homeFilterAll,
-                        selected: filter == null,
-                        onSelected: () => setState(() => _filter = null),
-                      ),
-                      for (final category in categories)
-                        _FilterChip(
-                          label: category.label,
-                          selected: filter == category,
-                          onSelected: () => setState(() => _filter = category),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                sliver: SliverGrid(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columns,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    mainAxisExtent: 152,
-                  ),
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    final tool = tools[index];
-                    return _ToolCard(
-                      tool: tool,
-                      onTap: tool.isAvailableOnCurrentPlatform
-                          ? () => _openTool(tool)
-                          : null,
-                    );
-                  }, childCount: tools.length),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 38,
+                child: CategoryBar(
+                  categories: categories,
+                  selected: filter,
+                  onSelected: _setFilter,
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    ];
+
+    if (showFavorites) {
+      slivers.add(
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+          sliver: SliverToBoxAdapter(
+            child: SectionHeader(
+              title: l10n.homeFavorites,
+              hint: l10n.homeFavoritesHint,
+              icon: Icons.push_pin_rounded,
+            ),
+          ),
+        ),
+      );
+      slivers.add(_mobileGrid(favorites, bottom: 4));
+      slivers.add(
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+          sliver: SliverToBoxAdapter(
+            child: ListHeader(
+              title: l10n.homeAllTools,
+              count: tools.length,
+              hint: l10n.homeFavoritesHint,
+            ),
+          ),
+        ),
+      );
+    } else {
+      slivers.add(
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          sliver: SliverToBoxAdapter(
+            child: ListHeader(
+              title: filter?.label ?? l10n.homeAllTools,
+              count: tools.length,
+              hint: l10n.homeFavoritesHint,
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (tools.isEmpty) {
+      slivers.add(const SliverToBoxAdapter(child: EmptySearchState()));
+    } else {
+      slivers.add(_mobileGrid(tools, bottom: 24));
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        titleSpacing: 20,
+        title: Row(
+          children: [
+            Image.asset(
+              'assets/app_icon.png',
+              width: 24,
+              height: 24,
+              filterQuality: FilterQuality.medium,
+            ),
+            const SizedBox(width: 10),
+            Text(
+              'Flupix',
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.3),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: MobileQuickBar(
+        categoryActive: filter != null,
+        onSearch: _focusSearch,
+        onCategory: () => _showCategorySheet(categories),
+        onSettings: _openSettings,
+      ),
+      body: SafeArea(
+        top: false,
+        child: CustomScrollView(
+          controller: _scrollController,
+          slivers: slivers,
+        ),
+      ),
+    );
+  }
+
+  Widget _mobileGrid(List<ToolItem> tools, {required double bottom}) {
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(16, 8, 16, bottom),
+      sliver: SliverGrid(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          mainAxisExtent: 130,
+        ),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final tool = tools[index];
+          return MobileToolCard(
+            tool: tool,
+            favorite: widget.settings.isFavorite(tool.id),
+            onTap: tool.isAvailableOnCurrentPlatform
+                ? () => _openTool(tool)
+                : null,
+            onShowActions: () => _showToolActions(tool),
           );
-        },
+        }, childCount: tools.length),
       ),
     );
   }
-}
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onSelected,
-  });
+  // ---------------------------------------------------------------------------
+  // 桌面端
+  // ---------------------------------------------------------------------------
 
-  final String label;
-  final bool selected;
-  final VoidCallback onSelected;
+  Widget _buildDesktop(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final pool = _availablePool();
+    final categories = _categoriesFor(pool);
+    final filter = categories.contains(_filter) ? _filter : null;
+    final scoped = filter == null
+        ? pool
+        : pool.where((tool) => tool.category == filter).toList();
+    final tools = _searchTools(scoped, l10n);
+    final favorites = _favoritesFor(pool);
+    final showFavorites =
+        _query.trim().isEmpty && filter == null && favorites.isNotEmpty;
 
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: selected,
-        showCheckmark: false,
-        onSelected: (_) => onSelected(),
-      ),
+    final entries = _sidebarEntries(categories, l10n);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        _wideLayout = constraints.maxWidth >= 960;
+        final sidebar = AppSidebar(
+          selectedId: filter?.name ?? 'all',
+          search: _wideLayout
+              ? AppSearchField(
+                  controller: _searchController,
+                  focusNode: _wideSearchFocus,
+                  hintText: l10n.homeSearchHint,
+                  dense: true,
+                  onChanged: _onQueryChanged,
+                )
+              : null,
+          entries: entries,
+          footer: SidebarEntry(
+            id: 'settings',
+            label: l10n.commonSettings,
+            icon: Icons.settings_outlined,
+            onTap: _openSettings,
+          ),
+        );
+        final homeContent = _buildDesktopContent(
+          context,
+          wide: _wideLayout,
+          tools: tools,
+          favorites: favorites,
+          showFavorites: showFavorites,
+          filter: filter,
+        );
+        final showEmbeddedTool = _wideLayout && _activeTool != null;
+        final content = IndexedStack(
+          index: showEmbeddedTool ? 1 : 0,
+          children: [
+            homeContent,
+            if (showEmbeddedTool)
+              EmbeddedToolHost(
+                key: ValueKey('tool-${_activeTool!.id}'),
+                tool: _activeTool!,
+                onExit: _closeTool,
+              )
+            else
+              const SizedBox.shrink(),
+          ],
+        );
+        final shortcuts = <ShortcutActivator, VoidCallback>{
+          const SingleActivator(LogicalKeyboardKey.keyF, control: true):
+              _focusSearch,
+          const SingleActivator(LogicalKeyboardKey.comma, control: true):
+              _openSettings,
+          const SingleActivator(LogicalKeyboardKey.escape): _closeTool,
+        };
+
+        if (_wideLayout) {
+          return Scaffold(
+            body: CallbackShortcuts(
+              bindings: shortcuts,
+              child: Focus(
+                autofocus: true,
+                child: Row(
+                  children: [
+                    SizedBox(width: 272, child: sidebar),
+                    VerticalDivider(
+                      width: 1,
+                      color: scheme.outlineVariant.withValues(alpha: 0.6),
+                    ),
+                    Expanded(child: content),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
+        return Scaffold(
+          appBar: AppBar(
+            titleSpacing: 4,
+            title: const Text('Flupix'),
+            leading: Builder(
+              builder: (context) => IconButton(
+                tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+                icon: const Icon(Icons.menu_rounded),
+                onPressed: () => Scaffold.of(context).openDrawer(),
+              ),
+            ),
+            actions: [
+              IconButton(
+                tooltip: l10n.commonSettings,
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: _openSettings,
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
+          drawer: Builder(
+            builder: (drawerContext) => Drawer(
+              width: 292,
+              child: AppSidebar(
+                selectedId: filter?.name ?? 'all',
+                entries: [
+                  for (final entry in entries)
+                    SidebarEntry(
+                      id: entry.id,
+                      label: entry.label,
+                      icon: entry.icon,
+                      onTap: () {
+                        entry.onTap();
+                        Navigator.of(drawerContext).pop();
+                      },
+                    ),
+                ],
+                footer: SidebarEntry(
+                  id: 'settings',
+                  label: l10n.commonSettings,
+                  icon: Icons.settings_outlined,
+                  onTap: () {
+                    Navigator.of(drawerContext).pop();
+                    _openSettings();
+                  },
+                ),
+              ),
+            ),
+          ),
+          body: CallbackShortcuts(
+            bindings: shortcuts,
+            child: Focus(autofocus: true, child: content),
+          ),
+        );
+      },
     );
   }
-}
 
-class _ToolCard extends StatelessWidget {
-  const _ToolCard({required this.tool, required this.onTap});
+  List<SidebarEntry> _sidebarEntries(
+    List<ToolCategory> categories,
+    AppLocalizations l10n,
+  ) {
+    return [
+      SidebarEntry(
+        id: 'all',
+        label: l10n.homeFilterAll,
+        icon: Icons.apps_rounded,
+        onTap: () => _setFilter(null),
+      ),
+      for (final category in categories)
+        SidebarEntry(
+          id: category.name,
+          label: category.label,
+          icon: _categoryIcon(category),
+          onTap: () => _setFilter(category),
+        ),
+    ];
+  }
 
-  final ToolItem tool;
-
-  /// 为 null 表示当前系统不可用，卡片置灰且不可点击。
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildDesktopContent(
+    BuildContext context, {
+    required bool wide,
+    required List<ToolItem> tools,
+    required List<ToolItem> favorites,
+    required bool showFavorites,
+    required ToolCategory? filter,
+  }) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final enabled = onTap != null;
-    return Material(
-      color: scheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(24),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Opacity(
-              opacity: enabled ? 1 : 0.45,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = wide
+            ? math.max(32.0, (constraints.maxWidth - 1180) / 2)
+            : 20.0;
+        return CustomScrollView(
+          controller: _scrollController,
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(side, wide ? 28 : 12, side, 10),
+              sliver: SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TonalIcon(
-                      icon: tool.icon,
-                      background: categoryContainer(tool.category, scheme),
-                      foreground: categoryOnContainer(tool.category, scheme),
-                    ),
-                    const Spacer(),
-                    Text(
-                      tool.title(context.l10n),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                    if (!wide) ...[
+                      AppSearchField(
+                        controller: _searchController,
+                        focusNode: _compactSearchFocus,
+                        hintText: l10n.homeSearchHint,
+                        dense: true,
+                        onChanged: _onQueryChanged,
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      tool.subtitle(context.l10n),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        height: 1.35,
-                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                showFavorites
+                                    ? l10n.homeFavorites
+                                    : (filter?.label ?? l10n.homeAllTools),
+                                style: textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                showFavorites
+                                    ? l10n.homeFavoritesHint
+                                    : l10n.homeToolCount(tools.length),
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (wide && !showFavorites)
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.keyboard_command_key_rounded,
+                                size: 15,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                l10n.homeShortcutSearch,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
                     ),
                   ],
                 ),
               ),
             ),
-            if (!enabled)
-              const Positioned(top: 12, right: 12, child: _DisabledBadge())
-            else if (tool.requiresShizuku)
-              const Positioned(top: 12, right: 12, child: _ShizukuBadge()),
+            if (showFavorites) ...[
+              _desktopGrid(favorites, side, bottom: 6),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(side, 14, side, 2),
+                sliver: SliverToBoxAdapter(
+                  child: ListHeader(
+                    title: l10n.homeAllTools,
+                    count: tools.length,
+                    hint: l10n.homeFavoritesHint,
+                  ),
+                ),
+              ),
+            ],
+            if (tools.isEmpty)
+              const SliverToBoxAdapter(child: EmptySearchState())
+            else
+              _desktopGrid(tools, side, bottom: 32),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
-}
 
-class _DisabledBadge extends StatelessWidget {
-  const _DisabledBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        context.l10n.homeDisabledBadge,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: scheme.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
+  Widget _desktopGrid(
+    List<ToolItem> tools,
+    double side, {
+    required double bottom,
+  }) {
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(side, 8, side, bottom),
+      sliver: SliverGrid(
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 380,
+          mainAxisSpacing: 14,
+          crossAxisSpacing: 14,
+          mainAxisExtent: 96,
         ),
-      ),
-    );
-  }
-}
-
-class _ShizukuBadge extends StatelessWidget {
-  const _ShizukuBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFF9800),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        'Shizuku',
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: Colors.black.withValues(alpha: 0.87),
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.2,
-        ),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final tool = tools[index];
+          return DesktopToolCard(
+            tool: tool,
+            favorite: widget.settings.isFavorite(tool.id),
+            onTap: tool.isAvailableOnCurrentPlatform
+                ? () => _openTool(tool)
+                : null,
+            onShowActions: () => _showToolActions(tool),
+            onToggleFavorite: () => _toggleFavorite(tool),
+          );
+        }, childCount: tools.length),
       ),
     );
   }

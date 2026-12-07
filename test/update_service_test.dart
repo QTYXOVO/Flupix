@@ -1,5 +1,21 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flupix/core/update_service.dart';
+import 'package:http/http.dart' as http;
+
+/// 返回可控数据流的假客户端，用于测试下载取消。
+class _StreamingClient extends http.BaseClient {
+  _StreamingClient(this.stream);
+
+  final Stream<List<int>> stream;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    return http.StreamedResponse(stream, 200);
+  }
+}
 
 void main() {
   group('normalizeVersion', () {
@@ -27,6 +43,68 @@ void main() {
       expect(compareVersions('1.2.3-beta.1', '1.2.3'), 0);
       expect(compareVersions('1.2.3+5', '1.2.3+1'), 0);
       expect(compareVersions('1.2.4-beta', '1.2.3'), 1);
+    });
+  });
+
+  group('downloadFile 取消', () {
+    late Directory tempDir;
+
+    setUp(() async {
+      tempDir = await Directory.systemTemp.createTemp('flupix_update_test');
+    });
+
+    tearDown(() async {
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    });
+
+    test('已取消的令牌直接抛出 DownloadCancelledException', () async {
+      final service = UpdateService(
+        client: _StreamingClient(const Stream.empty()),
+      );
+      addTearDown(service.close);
+      final token = DownloadCancelToken()..cancel();
+
+      await expectLater(
+        service.downloadFile(
+          Uri.parse('https://example.com/app.apk'),
+          File('${tempDir.path}/app.apk'),
+          cancelToken: token,
+        ),
+        throwsA(isA<DownloadCancelledException>()),
+      );
+    });
+
+    test('下载过程中取消会中断并抛出异常', () async {
+      final controller = StreamController<List<int>>();
+      final service = UpdateService(
+        client: _StreamingClient(controller.stream),
+      );
+      addTearDown(() async {
+        service.close();
+        await controller.close();
+      });
+      final token = DownloadCancelToken();
+      final target = File('${tempDir.path}/app.apk');
+      final progress = <int>[];
+
+      final future = service.downloadFile(
+        Uri.parse('https://example.com/app.apk'),
+        target,
+        cancelToken: token,
+        onProgress: (received, _) => progress.add(received),
+      );
+      controller.add(List<int>.filled(1024, 1));
+      // 等待下载真正开始接收数据后再取消，确保覆盖「下载中取消」的场景。
+      for (var i = 0; i < 200 && progress.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      token.cancel();
+
+      await expectLater(future, throwsA(isA<DownloadCancelledException>()));
+      expect(progress, contains(1024));
+      expect(await target.exists(), isTrue);
     });
   });
 }

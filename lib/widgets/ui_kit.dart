@@ -19,14 +19,14 @@ class SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(24),
+    return Material(
+      color: color ?? scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        width: double.infinity,
+        child: Padding(padding: padding, child: child),
       ),
-      child: child,
     );
   }
 }
@@ -108,7 +108,11 @@ class CopyableValue extends StatelessWidget {
         IconButton(
           visualDensity: VisualDensity.compact,
           tooltip: context.l10n.commonCopy,
-          icon: Icon(Icons.copy_rounded, size: 18, color: scheme.onSurfaceVariant),
+          icon: Icon(
+            Icons.copy_rounded,
+            size: 18,
+            color: scheme.onSurfaceVariant,
+          ),
           onPressed: () => copyText(context, value),
         ),
       ],
@@ -169,10 +173,7 @@ class ToolPage extends StatelessWidget {
         ),
         actions: actions,
       ),
-      body: SafeArea(
-        top: false,
-        child: child,
-      ),
+      body: SafeArea(top: false, child: child),
     );
   }
 }

@@ -41,7 +41,6 @@
   "commonApply": "应用",
   "commonMore": "更多",
   "commonBack": "返回",
-  "homeSubtitle": "常用小工具，随手即用",
   "homeToolCount": "共 {count} 项 · 全部离线运行",
   "@homeToolCount": {
     "placeholders": {
@@ -65,14 +64,8 @@
   "categoryText": "文本",
   "categoryGenerate": "生成",
   "categoryOther": "其他",
-  "toolUnitConverterTitle": "单位换算",
-  "toolUnitConverterDesc": "长度、面积、体积、质量、温度、速度、数据存储",
-  "toolCalculatorTitle": "表达式计算",
-  "toolCalculatorDesc": "支持括号、幂运算与四则混合计算",
   "toolTextCodecTitle": "文本编解码",
   "toolTextCodecDesc": "Base64 与 URL 编码、解码",
-  "toolJsonTitle": "JSON 格式化",
-  "toolJsonDesc": "校验、格式化与压缩 JSON 文本",
   "toolMarkdownTitle": "Markdown 编辑",
   "toolMarkdownDesc": "实时预览、语法快捷插入与草稿保存",
   "toolHashTitle": "哈希计算",
@@ -89,6 +82,8 @@
   "toolQrDesc": "生成二维码，或从图片与相机解析",
   "toolMetronomeTitle": "节拍器",
   "toolMetronomeDesc": "BPM 调节、拍号重音、点击测速与可视节拍",
+  "toolPitchTitle": "音调检测器",
+  "toolPitchDesc": "麦克风实时识别音高、音名与音分偏差",
   "toolPuzzleTitle": "数字华容道",
   "toolPuzzleDesc": "自定义图片与 1:1 裁切，支持 3×3 至 5×5",
   "toolQqStickerTitle": "QQ 表情包",
@@ -309,6 +304,7 @@
     }
   },
   "settingsUpdateInstalling": "下载完成，正在安装…",
+  "settingsUpdateDownloadCancelled": "已取消下载",
   "settingsUpdateFailed": "更新失败：{error}",
   "@settingsUpdateFailed": {
     "placeholders": {
@@ -357,42 +353,6 @@
   "textCodecInvalidBase64": "Base64 内容无效，无法解码",
   "textCodecInvalidUrl": "URL 编码格式无效，无法解码",
   "textCodecConvertFailed": "转换失败，请检查输入内容",
-  "jsonTitle": "JSON 格式化",
-  "jsonSubtitle": "校验、格式化与压缩 JSON 文本",
-  "jsonInputLabel": "JSON 内容",
-  "jsonInputHint": "粘贴 JSON 文本，例如 {leftBrace}\"name\": \"Flupix\"{rightBrace}",
-  "@jsonInputHint": {
-    "placeholders": {
-      "leftBrace": {
-        "type": "String"
-      },
-      "rightBrace": {
-        "type": "String"
-      }
-    }
-  },
-  "jsonFormat": "格式化",
-  "jsonMinify": "压缩",
-  "jsonOutputTitle": "输出结果",
-  "jsonCopyResult": "复制结果",
-  "jsonOutputPlaceholder": "格式化后的 JSON 会显示在这里",
-  "jsonEmptyInput": "请输入 JSON 内容",
-  "jsonValidMeta": "JSON 有效 · {count} 个字符",
-  "@jsonValidMeta": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "jsonParseFailed": "解析失败：{error}",
-  "@jsonParseFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "markdownTitle": "Markdown 编辑",
   "markdownSubtitle": "GFM 预览 · .md 导入导出",
   "markdownOpenFileTooltip": "打开 .md 文件",
@@ -486,94 +446,6 @@
     }
   },
   "hashEmptyHint": "输入文本后会自动计算 MD5、SHA-1、SHA-256 与 SHA-512。",
-  "unitPageTitle": "单位换算",
-  "unitPageSubtitle": "选择分类后输入数值，实时换算",
-  "unitCategoryLength": "长度",
-  "unitCategoryArea": "面积",
-  "unitCategoryVolume": "体积",
-  "unitCategoryMass": "质量",
-  "unitCategoryTemperature": "温度",
-  "unitCategorySpeed": "速度",
-  "unitCategoryDataStorage": "数据存储",
-  "unitKilometer": "千米",
-  "unitMeter": "米",
-  "unitDecimeter": "分米",
-  "unitCentimeter": "厘米",
-  "unitMillimeter": "毫米",
-  "unitMicrometer": "微米",
-  "unitNanometer": "纳米",
-  "unitMile": "英里",
-  "unitYard": "码",
-  "unitFoot": "英尺",
-  "unitInch": "英寸",
-  "unitNauticalMile": "海里",
-  "unitLi": "里",
-  "unitZhang": "丈",
-  "unitChi": "尺",
-  "unitCun": "寸",
-  "unitSquareKilometer": "平方千米",
-  "unitHectare": "公顷",
-  "unitMu": "亩",
-  "unitSquareMeter": "平方米",
-  "unitSquareDecimeter": "平方分米",
-  "unitSquareCentimeter": "平方厘米",
-  "unitAcre": "英亩",
-  "unitSquareFoot": "平方英尺",
-  "unitSquareInch": "平方英寸",
-  "unitCubicMeter": "立方米",
-  "unitLiter": "升",
-  "unitMilliliter": "毫升",
-  "unitCubicCentimeter": "立方厘米",
-  "unitGallonUs": "加仑（美）",
-  "unitQuartUs": "夸脱（美）",
-  "unitCubicFoot": "立方英尺",
-  "unitCubicInch": "立方英寸",
-  "unitTonne": "吨",
-  "unitKilogram": "千克",
-  "unitGram": "克",
-  "unitMilligram": "毫克",
-  "unitJin": "斤",
-  "unitLiang": "两",
-  "unitPound": "磅",
-  "unitOunce": "盎司",
-  "unitCarat": "克拉",
-  "unitCelsius": "摄氏度",
-  "unitFahrenheit": "华氏度",
-  "unitKelvin": "开尔文",
-  "unitMeterPerSecond": "米/秒",
-  "unitKilometerPerHour": "千米/时",
-  "unitMeterPerMinute": "米/分",
-  "unitMilePerHour": "英里/时",
-  "unitKnot": "节",
-  "unitFootPerSecond": "英尺/秒",
-  "unitBit": "位",
-  "unitByte": "字节",
-  "unitKilobyte": "千字节",
-  "unitMegabyte": "兆字节",
-  "unitGigabyte": "吉字节",
-  "unitTerabyte": "太字节",
-  "unitInputLabel": "输入",
-  "unitFromLabel": "单位",
-  "unitValueLabel": "数值",
-  "unitSwapTooltip": "交换单位",
-  "unitToLabel": "换算为",
-  "unitResultTitle": "换算结果",
-  "unitCopyResultTooltip": "复制结果",
-  "unitEnterValidValue": "请输入有效数值",
-  "unitConversionFormula": "1 {from} = {value} {to}",
-  "@unitConversionFormula": {
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
   "timestampPageTitle": "时间戳转换",
   "timestampPageSubtitle": "Unix 时间戳与本地、UTC 时间互转",
   "timestampCurrentTime": "当前时间",
@@ -605,41 +477,6 @@
   "colorSwatchSurface": "表面",
   "colorSwatchSurfaceHigh": "强调表面",
   "colorErrorInvalidHex": "请输入有效的 HEX 颜色，如 #3A7BD5",
-  "calculatorPageTitle": "表达式计算",
-  "calculatorPageSubtitle": "支持括号、幂与四则混合运算",
-  "calculatorHint": "输入表达式，如 (3+5)×2^3",
-  "calculatorHistory": "历史记录",
-  "calculatorClearHistory": "清空历史",
-  "calculatorEmptyExpression": "请输入表达式",
-  "expressionEmpty": "请输入表达式",
-  "expressionUnmatchedParenthesis": "括号不匹配",
-  "expressionIncomplete": "表达式不完整",
-  "expressionInvalidResult": "结果无效",
-  "expressionDivideByZero": "除数不能为 0",
-  "expressionUnknownOperator": "未知运算符 {operator}",
-  "@expressionUnknownOperator": {
-    "placeholders": {
-      "operator": {
-        "type": "String"
-      }
-    }
-  },
-  "expressionInvalidNumber": "数字格式有误: {number}",
-  "@expressionInvalidNumber": {
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "expressionUnknownCharacter": "无法识别字符 \"{char}\"",
-  "@expressionUnknownCharacter": {
-    "placeholders": {
-      "char": {
-        "type": "String"
-      }
-    }
-  },
   "weekdayMonday": "周一",
   "weekdayTuesday": "周二",
   "weekdayWednesday": "周三",
@@ -775,6 +612,38 @@
   "metronomeSound": "声音提示",
   "metronomeSoundHint": "关闭后仅保留可视节拍",
   "metronomeVolume": "音量",
+  "pitchTitle": "音调检测器",
+  "pitchSubtitle": "对着麦克风持续发出单音，实时查看音高与音准",
+  "pitchStart": "开始检测",
+  "pitchStop": "停止检测",
+  "pitchStarting": "正在启动麦克风…",
+  "pitchStartHint": "点击开始并允许访问麦克风",
+  "pitchPermissionDenied": "未获得麦克风权限，请在系统设置中允许访问麦克风",
+  "pitchStartFailed": "无法启动麦克风：{error}",
+  "@pitchStartFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pitchListeningHint": "发出持续、平稳的音，例如哼唱或演奏单音",
+  "pitchInTune": "音准准确",
+  "pitchSharp": "偏高",
+  "pitchFlat": "偏低",
+  "pitchReference": "基准音 A4",
+  "pitchReferenceHint": "以 A4 为基准，可随乐器调整，常见为 440 Hz",
+  "pitchRange": "检测范围 {min} – {max} Hz",
+  "@pitchRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "puzzleTitle": "数字华容道",
   "puzzleSubtitlePlaying": "点击与空格相邻的方块滑动",
   "puzzleSubtitleSetup": "自定义图片与 1:1 裁切",
@@ -1017,6 +886,23 @@
   },
   "qrCopiedContent": "内容已复制",
   "qrCopyContent": "复制内容",
+  "qrSaveImage": "保存图片",
+  "qrSaveSuccess": "图片已保存：{name}",
+  "@qrSaveSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "qrSaveFailed": "保存失败：{error}",
+  "@qrSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "qrSize": "二维码尺寸",
   "qrSizePx": "{size} px",
   "@qrSizePx": {
@@ -1730,5 +1616,25 @@
         "type": "int"
       }
     }
-  }
+  },
+  "homeSearchHint": "搜索工具",
+  "homeSearchEmpty": "没有找到匹配的工具",
+  "homeSearchEmptyHint": "换个关键词试试，或清除筛选条件。",
+  "homeAllTools": "全部工具",
+  "homeFavorites": "常用工具",
+  "homeFavoritesHint": "长按或右键点击卡片可固定到常用",
+  "homeFavoriteAdd": "固定到常用",
+  "homeFavoriteRemove": "取消固定",
+  "homeFavoriteAdded": "已固定到常用",
+  "homeFavoriteRemoved": "已从常用移除",
+  "homeQuickSearch": "搜索",
+  "homeQuickCategory": "分类",
+  "homeQuickSettings": "设置",
+  "homeCategorySheetTitle": "选择分类",
+  "homeShortcutSearch": "Ctrl+F 搜索",
+  "settingsGroupAppearance": "外观与语言",
+  "settingsGroupFeatures": "首页显示",
+  "settingsGroupNetwork": "网络与权限",
+  "settingsGroupAbout": "关于与更新",
+  "settingsNavHome": "返回首页"
 }

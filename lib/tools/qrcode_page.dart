@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_picker/file_picker.dart';
@@ -41,6 +42,7 @@ class _QrCodePageState extends State<QrCodePage> {
   );
   double _size = 240;
   bool _useThemeColor = false;
+  bool _saving = false;
 
   _QrMode _mode = _QrMode.generate;
   bool _decoding = false;
@@ -323,6 +325,86 @@ class _QrCodePageState extends State<QrCodePage> {
     return contrast >= 3 ? color : const Color(0xFF101010);
   }
 
+  Future<void> _saveQrImage() async {
+    if (_saving) return;
+    final content = _input.text.trim();
+    if (content.isEmpty || utf8.encode(content).length > 1800) return;
+    final l10n = context.l10n;
+    final foreground = _useThemeColor
+        ? _readableQrColor(Theme.of(context).colorScheme.primary)
+        : const Color(0xFF101010);
+    setState(() => _saving = true);
+    try {
+      final bytes = await _renderQrPng(content, foreground);
+      if (!mounted) return;
+      if (bytes == null) {
+        _notify(l10n.qrSaveFailed(l10n.commonError));
+        return;
+      }
+      final target = _qrFileName();
+      final uri = await FilePicker.saveFile(
+        fileName: target,
+        bytes: bytes,
+        mimeType: 'image/png',
+        dialogTitle: l10n.qrSaveImage,
+      );
+      if (uri == null || !mounted) return;
+      final segments = uri.pathSegments;
+      final savedName = AppCapabilities.isDesktop && segments.isNotEmpty
+          ? Uri.decodeComponent(segments.last)
+          : target;
+      _notify(l10n.qrSaveSuccess(savedName));
+    } catch (error) {
+      if (mounted) _notify(l10n.qrSaveFailed('$error'));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  /// 以高分辨率渲染带白色静区的 PNG，保证保存的图片可直接被扫码识别。
+  Future<Uint8List?> _renderQrPng(String content, Color foreground) async {
+    const imageSize = 1024.0;
+    const margin = 64.0;
+    final total = imageSize + margin * 2;
+    final painter = QrPainter(
+      data: content,
+      version: QrVersions.auto,
+      gapless: true,
+      eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: foreground),
+      dataModuleStyle: QrDataModuleStyle(
+        dataModuleShape: QrDataModuleShape.square,
+        color: foreground,
+      ),
+    );
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)
+      ..drawRect(
+        Rect.fromLTWH(0, 0, total, total),
+        Paint()..color = Colors.white,
+      )
+      ..translate(margin, margin);
+    painter.paint(canvas, const Size(imageSize, imageSize));
+    final picture = recorder.endRecording();
+    try {
+      final image = await picture.toImage(total.round(), total.round());
+      try {
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        return data?.buffer.asUint8List();
+      } finally {
+        image.dispose();
+      }
+    } finally {
+      picture.dispose();
+    }
+  }
+
+  String _qrFileName() {
+    final now = DateTime.now();
+    String two(int value) => value.toString().padLeft(2, '0');
+    return 'qrcode_${now.year}${two(now.month)}${two(now.day)}_'
+        '${two(now.hour)}${two(now.minute)}${two(now.second)}.png';
+  }
+
   Widget _buildGenerate(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
@@ -421,8 +503,10 @@ class _QrCodePageState extends State<QrCodePage> {
                     ),
             ),
             const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
               children: [
                 Text(
                   content.isEmpty
@@ -432,7 +516,6 @@ class _QrCodePageState extends State<QrCodePage> {
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(width: 8),
                 if (content.isNotEmpty)
                   TextButton.icon(
                     onPressed: () => copyText(
@@ -442,6 +525,18 @@ class _QrCodePageState extends State<QrCodePage> {
                     ),
                     icon: const Icon(Icons.copy_rounded, size: 18),
                     label: Text(l10n.qrCopyContent),
+                  ),
+                if (content.isNotEmpty && !tooLong)
+                  TextButton.icon(
+                    onPressed: _saving ? null : _saveQrImage,
+                    icon: _saving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.download_rounded, size: 18),
+                    label: Text(l10n.qrSaveImage),
                   ),
               ],
             ),

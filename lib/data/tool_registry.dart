@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../models/tool_item.dart';
 import '../tools/audio_convert_page.dart';
-import '../tools/calculator_page.dart';
 import '../tools/color_page.dart';
 import '../tools/eh/eh_browse_page.dart';
 import '../tools/exif_page.dart';
 import '../tools/hash_page.dart';
-import '../tools/json_page.dart';
 import '../tools/markdown_page.dart';
 import '../tools/metronome_page.dart';
 import '../tools/password_page.dart';
+import '../tools/pitch_detector_page.dart';
 import '../tools/pixiv_token_page.dart';
 import '../tools/qrcode_page.dart';
 import '../tools/qq_sticker_page.dart';
@@ -18,24 +17,10 @@ import '../tools/sliding_puzzle_page.dart';
 import '../tools/splayer_page.dart';
 import '../tools/text_codec_page.dart';
 import '../tools/timestamp_page.dart';
-import '../tools/unit_converter_page.dart';
 
 final List<ToolItem> allTools = [
   ToolItem(
-    title: (l10n) => l10n.toolUnitConverterTitle,
-    subtitle: (l10n) => l10n.toolUnitConverterDesc,
-    icon: Icons.straighten,
-    category: ToolCategory.convert,
-    builder: (_) => const UnitConverterPage(),
-  ),
-  ToolItem(
-    title: (l10n) => l10n.toolCalculatorTitle,
-    subtitle: (l10n) => l10n.toolCalculatorDesc,
-    icon: Icons.calculate,
-    category: ToolCategory.convert,
-    builder: (_) => const CalculatorPage(),
-  ),
-  ToolItem(
+    id: 'text-codec',
     title: (l10n) => l10n.toolTextCodecTitle,
     subtitle: (l10n) => l10n.toolTextCodecDesc,
     icon: Icons.code,
@@ -43,13 +28,7 @@ final List<ToolItem> allTools = [
     builder: (_) => const TextCodecPage(),
   ),
   ToolItem(
-    title: (l10n) => l10n.toolJsonTitle,
-    subtitle: (l10n) => l10n.toolJsonDesc,
-    icon: Icons.data_object,
-    category: ToolCategory.text,
-    builder: (_) => const JsonPage(),
-  ),
-  ToolItem(
+    id: 'markdown',
     title: (l10n) => l10n.toolMarkdownTitle,
     subtitle: (l10n) => l10n.toolMarkdownDesc,
     icon: Icons.edit_note,
@@ -57,6 +36,7 @@ final List<ToolItem> allTools = [
     builder: (_) => const MarkdownPage(),
   ),
   ToolItem(
+    id: 'hash',
     title: (l10n) => l10n.toolHashTitle,
     subtitle: (l10n) => l10n.toolHashDesc,
     icon: Icons.tag,
@@ -64,6 +44,7 @@ final List<ToolItem> allTools = [
     builder: (_) => const HashPage(),
   ),
   ToolItem(
+    id: 'timestamp',
     title: (l10n) => l10n.toolTimestampTitle,
     subtitle: (l10n) => l10n.toolTimestampDesc,
     icon: Icons.schedule,
@@ -71,6 +52,7 @@ final List<ToolItem> allTools = [
     builder: (_) => const TimestampPage(),
   ),
   ToolItem(
+    id: 'color',
     title: (l10n) => l10n.toolColorTitle,
     subtitle: (l10n) => l10n.toolColorDesc,
     icon: Icons.palette,
@@ -78,6 +60,7 @@ final List<ToolItem> allTools = [
     builder: (_) => const ColorPage(),
   ),
   ToolItem(
+    id: 'audio-convert',
     title: (l10n) => l10n.toolAudioConvertTitle,
     subtitle: (l10n) => l10n.toolAudioConvertDesc,
     icon: Icons.graphic_eq_rounded,
@@ -85,6 +68,7 @@ final List<ToolItem> allTools = [
     builder: (_) => const AudioConvertPage(),
   ),
   ToolItem(
+    id: 'password',
     title: (l10n) => l10n.toolPasswordTitle,
     subtitle: (l10n) => l10n.toolPasswordDesc,
     icon: Icons.password,
@@ -92,6 +76,7 @@ final List<ToolItem> allTools = [
     builder: (_) => const PasswordPage(),
   ),
   ToolItem(
+    id: 'qr',
     title: (l10n) => l10n.toolQrTitle,
     subtitle: (l10n) => l10n.toolQrDesc,
     icon: Icons.qr_code_2,
@@ -99,6 +84,7 @@ final List<ToolItem> allTools = [
     builder: (_) => const QrCodePage(),
   ),
   ToolItem(
+    id: 'metronome',
     title: (l10n) => l10n.toolMetronomeTitle,
     subtitle: (l10n) => l10n.toolMetronomeDesc,
     icon: Icons.av_timer,
@@ -106,6 +92,15 @@ final List<ToolItem> allTools = [
     builder: (_) => const MetronomePage(),
   ),
   ToolItem(
+    id: 'pitch',
+    title: (l10n) => l10n.toolPitchTitle,
+    subtitle: (l10n) => l10n.toolPitchDesc,
+    icon: Icons.tune_rounded,
+    category: ToolCategory.other,
+    builder: (_) => const PitchDetectorPage(),
+  ),
+  ToolItem(
+    id: 'puzzle',
     title: (l10n) => l10n.toolPuzzleTitle,
     subtitle: (l10n) => l10n.toolPuzzleDesc,
     icon: Icons.grid_view_rounded,
@@ -113,6 +108,7 @@ final List<ToolItem> allTools = [
     builder: (_) => const SlidingPuzzlePage(),
   ),
   ToolItem(
+    id: 'exif',
     title: (l10n) => l10n.toolExifTitle,
     subtitle: (l10n) => l10n.toolExifDesc,
     icon: Icons.camera_alt_outlined,
@@ -120,6 +116,7 @@ final List<ToolItem> allTools = [
     builder: (_) => const ExifPage(),
   ),
   ToolItem(
+    id: 'qq-sticker',
     title: (l10n) => l10n.toolQqStickerTitle,
     subtitle: (l10n) => l10n.toolQqStickerDesc,
     icon: Icons.emoji_emotions_outlined,
@@ -128,6 +125,7 @@ final List<ToolItem> allTools = [
     builder: (_) => const QqStickerPage(),
   ),
   ToolItem(
+    id: 'eh',
     title: (l10n) => l10n.toolEhTitle,
     subtitle: (l10n) => l10n.toolEhDesc,
     icon: Icons.collections_bookmark,
@@ -135,6 +133,7 @@ final List<ToolItem> allTools = [
     builder: (_) => const EhBrowsePage(),
   ),
   ToolItem(
+    id: 'splayer',
     title: (l10n) => l10n.toolSplayerTitle,
     subtitle: (l10n) => l10n.toolSplayerDesc,
     icon: Icons.music_note_rounded,
@@ -142,6 +141,7 @@ final List<ToolItem> allTools = [
     builder: (_) => const SPlayerPage(),
   ),
   ToolItem(
+    id: 'pixiv',
     title: (l10n) => l10n.toolPixivTitle,
     subtitle: (l10n) => l10n.toolPixivDesc,
     icon: Icons.vpn_key,

@@ -62,6 +62,43 @@ class UpdateCheckException implements Exception {
   String toString() => message;
 }
 
+/// 用户主动取消下载时抛出。
+class DownloadCancelledException implements Exception {
+  const DownloadCancelledException();
+
+  @override
+  String toString() => '下载已取消';
+}
+
+/// 下载取消令牌，用于中断正在进行的文件下载。
+class DownloadCancelToken {
+  final List<void Function()> _listeners = <void Function()>[];
+  bool _cancelled = false;
+
+  bool get isCancelled => _cancelled;
+
+  /// 请求取消下载，已注册的监听器会立即被触发。
+  void cancel() {
+    if (_cancelled) return;
+    _cancelled = true;
+    final listeners = List<void Function()>.of(_listeners);
+    _listeners.clear();
+    for (final listener in listeners) {
+      listener();
+    }
+  }
+
+  void _addListener(void Function() listener) {
+    if (_cancelled) {
+      listener();
+      return;
+    }
+    _listeners.add(listener);
+  }
+
+  void _removeListener(void Function() listener) => _listeners.remove(listener);
+}
+
 /// 通过 GitHub Releases 检查应用更新。
 class UpdateService {
   UpdateService({http.Client? client, String? proxy})
@@ -226,11 +263,18 @@ class UpdateService {
   }
 
   /// 下载文件到 [target]，并通过 [onProgress] 汇报进度。
+  ///
+  /// 传入 [cancelToken] 后可在下载过程中随时取消，取消时会抛出
+  /// [DownloadCancelledException]，并停止接收后续数据。
   Future<void> downloadFile(
     Uri url,
     File target, {
     void Function(int received, int? total)? onProgress,
+    DownloadCancelToken? cancelToken,
   }) async {
+    if (cancelToken?.isCancelled ?? false) {
+      throw const DownloadCancelledException();
+    }
     final request = http.Request('GET', url)
       ..headers['User-Agent'] = 'Flupix-Updater';
     final http.StreamedResponse response;
@@ -251,14 +295,38 @@ class UpdateService {
     await target.parent.create(recursive: true);
     final sink = target.openWrite();
     var received = 0;
-    try {
-      await for (final chunk in response.stream) {
+    final done = Completer<void>();
+    late final StreamSubscription<List<int>> subscription;
+
+    void onCancel() {
+      unawaited(subscription.cancel());
+      if (!done.isCompleted) {
+        done.completeError(const DownloadCancelledException());
+      }
+    }
+
+    subscription = response.stream.listen(
+      (chunk) {
         sink.add(chunk);
         received += chunk.length;
         onProgress?.call(received, response.contentLength);
-      }
+      },
+      onDone: () {
+        if (!done.isCompleted) done.complete();
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (!done.isCompleted) done.completeError(error, stackTrace);
+      },
+      cancelOnError: true,
+    );
+    cancelToken?._addListener(onCancel);
+
+    try {
+      await done.future;
       await sink.flush();
     } finally {
+      cancelToken?._removeListener(onCancel);
+      await subscription.cancel();
       await sink.close();
     }
   }

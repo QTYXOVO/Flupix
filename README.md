@@ -27,8 +27,6 @@
 
 | 工具 | 说明 |
 | --- | --- |
-| 单位换算 | 长度、面积、体积、质量、温度、速度、数据存储 |
-| 表达式计算 | 支持括号、幂运算与四则混合计算，带历史记录 |
 | 时间戳转换 | Unix 时间戳（秒 / 毫秒）与本地、UTC 时间互转 |
 | 颜色工具 | HEX / RGB / HSL 互转，基于当前颜色生成 Material You 配色预览 |
 | 音频格式转换 | MP3、WAV、FLAC、M4A、AAC、OGG 等格式互转（FFmpeg 离线转码） |
@@ -38,7 +36,6 @@
 | 工具 | 说明 |
 | --- | --- |
 | 文本编解码 | Base64 与 URL 编码、解码 |
-| JSON 格式化 | 校验、格式化与压缩 JSON 文本 |
 | Markdown 编辑 | 实时预览、语法快捷插入、草稿自动保存，支持 .md 导入导出 |
 | 哈希计算 | MD5、SHA-1、SHA-256、SHA-512 |
 
@@ -54,9 +51,12 @@
 | 工具 | 说明 | 平台 |
 | --- | --- | --- |
 | 节拍器 | BPM 调节、拍号重音、点击测速、音量控制与可视节拍 | 全平台 |
+| 音调检测器 | 麦克风实时识别音高、音名与音分偏差，支持 A4 基准校准 | 全平台 |
 | 数字华容道 | 经典数字模式或自定义图片（1:1 裁切），支持 3×3 至 5×5 | 全平台 |
+| 图片 EXIF 分析 | 读取相机、镜头、拍摄参数与 GPS 位置，支持抹除元数据后导出 | 全平台 |
 | QQ 表情包 | 借助 Shizuku（Root 模式）从 QQ 缓存保存表情到相册 | 仅 Android |
 | E-Hentai | 搜索、浏览、收藏、下载与阅读 E-Hentai / ExHentai 图库 | 全平台 |
+| SPlayer 遥控 | 连接 SPlayer-Next 本地 API，远程控制播放 | 全平台 |
 | Pixiv Token | OAuth 登录获取 access_token / refresh_token 与 PHPSESSID | 全平台 |
 
 ## 平台差异
@@ -137,7 +137,7 @@ lib/
 
 ## 依赖说明
 
-项目主要依赖：`crypto`、`qr_flutter`、`shared_preferences`、`http`、`flutter_inappwebview`、`flutter_markdown_plus`、`file_picker`、`html`、`photo_view`、`path_provider`、`audioplayers`。
+项目主要依赖：`crypto`、`qr_flutter`、`shared_preferences`、`http`、`flutter_inappwebview`、`flutter_markdown_plus`、`file_picker`、`html`、`photo_view`、`path_provider`、`audioplayers`、`record`。
 
 `ffmpeg_kit_flutter_new_audio` 以本地副本形式置于 `third_party/`，仅保留 Android 实现；Windows 端改用系统 FFmpeg，避免构建时下载运行时。副本的固定版本与裁剪规则见 [UPSTREAM.md](third_party/ffmpeg_kit_flutter_new_audio/UPSTREAM.md)，升级时执行：
 

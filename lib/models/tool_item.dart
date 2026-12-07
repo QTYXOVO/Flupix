@@ -19,6 +19,7 @@ enum ToolCategory {
 
 class ToolItem {
   const ToolItem({
+    required this.id,
     required this.title,
     required this.subtitle,
     required this.icon,
@@ -26,6 +27,9 @@ class ToolItem {
     required this.builder,
     this.requiresShizuku = false,
   });
+
+  /// 稳定标识，用于持久化「常用工具」等用户偏好。
+  final String id;
 
   final String Function(AppLocalizations l10n) title;
   final String Function(AppLocalizations l10n) subtitle;

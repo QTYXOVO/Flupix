@@ -10,18 +10,21 @@ class AppSettings extends ChangeNotifier {
     this._seedColor,
     this._showDisabledTools,
     this._locale,
+    this._favoriteTools,
   );
 
   static const String _themeModeKey = 'theme_mode';
   static const String _seedColorKey = 'seed_color';
   static const String _showDisabledToolsKey = 'show_disabled_tools';
   static const String _languageKey = 'app_language';
+  static const String _favoriteToolsKey = 'favorite_tools';
 
   final SharedPreferences _preferences;
   ThemeMode _themeMode;
   Color _seedColor;
   bool _showDisabledTools;
   Locale? _locale;
+  List<String> _favoriteTools;
 
   ThemeMode get themeMode => _themeMode;
 
@@ -32,6 +35,11 @@ class AppSettings extends ChangeNotifier {
 
   /// 是否在首页显示当前系统不可用的功能（置灰且不可点击）。
   bool get showDisabledTools => _showDisabledTools;
+
+  /// 用户固定在首页顶部的工具 ID，按固定顺序保存。
+  List<String> get favoriteTools => List.unmodifiable(_favoriteTools);
+
+  bool isFavorite(String toolId) => _favoriteTools.contains(toolId);
 
   static Future<AppSettings> load() async {
     final preferences = await SharedPreferences.getInstance();
@@ -50,12 +58,16 @@ class AppSettings extends ChangeNotifier {
     final locale = storedLanguage == null || storedLanguage == 'system'
         ? null
         : Locale(storedLanguage);
+    final favoriteTools = List<String>.of(
+      preferences.getStringList(_favoriteToolsKey) ?? const <String>[],
+    );
     return AppSettings._(
       preferences,
       themeMode,
       seedColor,
       showDisabledTools,
       locale,
+      favoriteTools,
     );
   }
 
@@ -85,6 +97,17 @@ class AppSettings extends ChangeNotifier {
     _locale = locale;
     notifyListeners();
     _preferences.setString(_languageKey, locale?.languageCode ?? 'system');
+  }
+
+  /// 固定或取消固定首页常用工具。
+  void toggleFavorite(String toolId) {
+    final updated = List<String>.of(_favoriteTools);
+    if (!updated.remove(toolId)) {
+      updated.add(toolId);
+    }
+    _favoriteTools = updated;
+    notifyListeners();
+    _preferences.setStringList(_favoriteToolsKey, updated);
   }
 }
 

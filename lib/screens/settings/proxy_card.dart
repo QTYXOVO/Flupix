@@ -81,6 +81,28 @@ class _ProxyCardState extends State<ProxyCard> {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final field = TextField(
+      controller: _proxyController,
+      keyboardType: TextInputType.url,
+      decoration: InputDecoration(
+        labelText: l10n.settingsProxyAddress,
+        hintText: '127.0.0.1:7890',
+        prefixIcon: const Icon(Icons.lan_outlined),
+      ),
+      onSubmitted: (_) => _saveProxy(),
+    );
+    final saveButton = FilledButton.tonalIcon(
+      onPressed: _savingProxy ? null : _saveProxy,
+      icon: const Icon(Icons.check_rounded),
+      label: Text(
+        _savingProxy ? l10n.settingsProxySaving : l10n.settingsProxySave,
+      ),
+    );
+    final systemButton = TextButton.icon(
+      onPressed: _savingProxy ? null : _useSystemProxy,
+      icon: const Icon(Icons.settings_ethernet_rounded, size: 18),
+      label: Text(l10n.settingsProxyReadSystem),
+    );
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,37 +141,25 @@ class _ProxyCardState extends State<ProxyCard> {
             ],
           ),
           const SizedBox(height: 16),
-          TextField(
-            controller: _proxyController,
-            keyboardType: TextInputType.url,
-            decoration: InputDecoration(
-              labelText: l10n.settingsProxyAddress,
-              hintText: '127.0.0.1:7890',
-              prefixIcon: const Icon(Icons.lan_outlined),
+          if (AppCapabilities.isDesktop)
+            Row(
+              children: [
+                SizedBox(width: 300, child: field),
+                const SizedBox(width: 12),
+                saveButton,
+                const SizedBox(width: 8),
+                systemButton,
+              ],
+            )
+          else ...[
+            field,
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [saveButton, systemButton],
             ),
-            onSubmitted: (_) => _saveProxy(),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              FilledButton.tonalIcon(
-                onPressed: _savingProxy ? null : _saveProxy,
-                icon: const Icon(Icons.check_rounded),
-                label: Text(
-                  _savingProxy
-                      ? l10n.settingsProxySaving
-                      : l10n.settingsProxySave,
-                ),
-              ),
-              TextButton.icon(
-                onPressed: _savingProxy ? null : _useSystemProxy,
-                icon: const Icon(Icons.settings_ethernet_rounded, size: 18),
-                label: Text(l10n.settingsProxyReadSystem),
-              ),
-            ],
-          ),
+          ],
         ],
       ),
     );

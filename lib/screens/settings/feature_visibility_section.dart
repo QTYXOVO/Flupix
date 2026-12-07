@@ -20,7 +20,10 @@ class FeatureVisibilitySection extends StatelessWidget {
         contentPadding: EdgeInsets.zero,
         value: settings.showDisabledTools,
         onChanged: settings.setShowDisabledTools,
-        title: Text(l10n.settingsShowDisabled, style: textTheme.titleSmall),
+        title: Text(
+          l10n.settingsShowDisabled,
+          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
         subtitle: Text(
           l10n.settingsShowDisabledHint,
           style: textTheme.bodySmall?.copyWith(
