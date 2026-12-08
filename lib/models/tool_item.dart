@@ -7,12 +7,14 @@ enum ToolCategory {
   convert,
   text,
   generate,
+  game,
   other;
 
   String get label => switch (this) {
     ToolCategory.convert => AppL10n.current.categoryConvert,
     ToolCategory.text => AppL10n.current.categoryText,
     ToolCategory.generate => AppL10n.current.categoryGenerate,
+    ToolCategory.game => AppL10n.current.categoryGame,
     ToolCategory.other => AppL10n.current.categoryOther,
   };
 }

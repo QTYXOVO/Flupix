@@ -63,6 +63,7 @@
   "categoryConvert": "转换",
   "categoryText": "文本",
   "categoryGenerate": "生成",
+  "categoryGame": "小游戏",
   "categoryOther": "其他",
   "toolTextCodecTitle": "文本编解码",
   "toolTextCodecDesc": "Base64 与 URL 编码、解码",
@@ -86,6 +87,8 @@
   "toolPitchDesc": "麦克风实时识别音高、音名与音分偏差",
   "toolPuzzleTitle": "数字华容道",
   "toolPuzzleDesc": "自定义图片与 1:1 裁切，支持 3×3 至 5×5",
+  "toolSquishyTitle": "捏捏乐",
+  "toolSquishyDesc": "涂出想捏的部位，按住拖动拉成果冻，松手 Q 弹回弹",
   "toolQqStickerTitle": "QQ 表情包",
   "toolQqStickerDesc": "借助 Shizuku 从 QQ 缓存保存表情到相册",
   "toolEhTitle": "E-Hentai",
@@ -691,6 +694,27 @@
   "puzzleCropHint": "拖动图片调整位置，双指缩放或使用滑块放大；方框内即为最终 1:1 画面。",
   "puzzleReset": "重置",
   "puzzleUseArea": "使用此区域",
+  "squishyTitle": "捏捏乐",
+  "squishySubtitlePaint": "用红色涂出想捏的部位",
+  "squishySubtitlePlay": "按住红色区域拖动，松手 Q 弹回弹",
+  "squishyPaintHint": "在图片上涂抹，红色覆盖的区域就是可以捏的部位；涂好后点「完成」。",
+  "squishyPlayHint": "按住红色区域拖动，对应部位会像果冻一样被拉变形，松手后弹回原样；不满意可以点「重涂」重新选区域。",
+  "squishyUndo": "撤销",
+  "squishyClear": "清空",
+  "squishyChangeImage": "换图",
+  "squishyPickImage": "选择图片",
+  "squishyPickImageHint": "先选一张图片，再用红色涂出想捏的部位。",
+  "squishyPreparing": "正在准备小果冻…",
+  "squishyImportFailed": "图片处理失败：{error}",
+  "@squishyImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "squishyRepaint": "重涂",
+  "squishyHoldRedArea": "按住红色区域才能捏哦",
   "qqStickerTitle": "QQ 表情包",
   "qqStickerSubtitle": "从 QQ 缓存提取并保存到相册",
   "qqStickerReadStatusFailed": "读取 Shizuku 状态失败",

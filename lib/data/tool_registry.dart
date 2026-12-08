@@ -15,6 +15,7 @@ import '../tools/qrcode_page.dart';
 import '../tools/qq_sticker_page.dart';
 import '../tools/sliding_puzzle_page.dart';
 import '../tools/splayer_page.dart';
+import '../tools/squishy_page.dart';
 import '../tools/text_codec_page.dart';
 import '../tools/timestamp_page.dart';
 
@@ -104,8 +105,16 @@ final List<ToolItem> allTools = [
     title: (l10n) => l10n.toolPuzzleTitle,
     subtitle: (l10n) => l10n.toolPuzzleDesc,
     icon: Icons.grid_view_rounded,
-    category: ToolCategory.other,
+    category: ToolCategory.game,
     builder: (_) => const SlidingPuzzlePage(),
+  ),
+  ToolItem(
+    id: 'squishy',
+    title: (l10n) => l10n.toolSquishyTitle,
+    subtitle: (l10n) => l10n.toolSquishyDesc,
+    icon: Icons.water_drop_rounded,
+    category: ToolCategory.game,
+    builder: (_) => const SquishyPage(),
   ),
   ToolItem(
     id: 'exif',
@@ -159,6 +168,8 @@ Color categoryContainer(ToolCategory category, ColorScheme scheme) {
       return scheme.secondaryContainer;
     case ToolCategory.generate:
       return scheme.tertiaryContainer;
+    case ToolCategory.game:
+      return scheme.errorContainer;
     case ToolCategory.other:
       return scheme.surfaceContainerHighest;
   }
@@ -172,6 +183,8 @@ Color categoryOnContainer(ToolCategory category, ColorScheme scheme) {
       return scheme.onSecondaryContainer;
     case ToolCategory.generate:
       return scheme.onTertiaryContainer;
+    case ToolCategory.game:
+      return scheme.onErrorContainer;
     case ToolCategory.other:
       return scheme.onSurfaceVariant;
   }

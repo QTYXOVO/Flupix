@@ -332,6 +332,7 @@ class _HomePageState extends State<HomePage> {
     ToolCategory.convert => Icons.swap_horiz_rounded,
     ToolCategory.text => Icons.text_fields_rounded,
     ToolCategory.generate => Icons.auto_awesome_rounded,
+    ToolCategory.game => Icons.sports_esports_rounded,
     ToolCategory.other => Icons.widgets_rounded,
   };
 

@@ -1,17 +1,15 @@
 # Flupix
 
-[![Release](https://img.shields.io/github/v/release/QTYXOVO/Flupix?style=flat-square&label=release)](https://github.com/QTYXOVO/Flupix/releases/latest)
-[![Build](https://img.shields.io/github/actions/workflow/status/QTYXOVO/Flupix/build.yml?style=flat-square&label=build)](https://github.com/QTYXOVO/Flupix/actions/workflows/build.yml)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android-4C8BF5?style=flat-square)](https://github.com/QTYXOVO/Flupix/releases/latest)
-[![Flutter](https://img.shields.io/badge/Flutter-3.47.9-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
-[![Downloads](https://img.shields.io/github/downloads/QTYXOVO/Flupix/total?style=flat-square&label=downloads)](https://github.com/QTYXOVO/Flupix/releases)
-[![License](https://img.shields.io/badge/license-learning%20only-lightgrey?style=flat-square)](#license)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)](https://flutter.dev)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Android-lightgrey)]()
 
 > Material You 风格的多功能工具箱，同时兼容 **Windows** 与 **Android** 平台。
 
 常用小工具，随手即用。所有功能均在本地离线运行，不收集任何数据。
 
-> **AI 生成说明**：本项目由 AI 生成，代码、文档与界面均在 AI 辅助下完成，仅供学习交流使用。
+> **关于 AI 辅助开发**：本项目的代码、文档与界面均在 AI 辅助下完成。作者不对代码的正确性、稳定性与适用性作任何担保，使用风险自负。本项目以 GPLv3 授权，允许商用与二次分发。
+
 
 ## 功能特性
 
@@ -165,6 +163,17 @@ flutter test
 | EhPanda | ExHentai 登录后换取 igneous 的处理方式 | https://github.com/EhPanda-Team/EhPanda |
 | pixivpy | pixiv OAuth 客户端参数与登录流程 | https://github.com/upbit/pixivpy |
 
+以上项目仅参考其交互设计与实现思路，未直接复制其源代码。如后续存在代码移植，将严格遵循原项目的许可证条款（EhViewer 与 EhPanda 为 Apache-2.0，pixivpy 为 MIT），并在此处补充说明。
+
+
 ## License
 
-本项目仅供学习交流使用。第三方依赖各自遵循其原始许可证，详见对应包的说明。
+本项目采用 **GNU General Public License v3.0 or later**（GPL-3.0-or-later）授权。
+
+完整许可证文本见 [LICENSE](LICENSE)。
+
+简单说：你可以自由使用、修改、商用、再分发本项目，但**分发修改后的版本时必须同样以 GPLv3 开源，并附上完整源码**。
+
+### 第三方组件
+
+本项目的部分内容来自第三方，各自遵循其原始许可证，不受本项目的 GPLv3 覆盖：
