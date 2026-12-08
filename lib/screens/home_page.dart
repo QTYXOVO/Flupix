@@ -15,6 +15,7 @@ import '../widgets/app_sidebar.dart';
 import 'home/embedded_tool_host.dart';
 import 'home/home_widgets.dart';
 import 'home/tool_cards.dart';
+import 'settings/update_flow.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.settings});
@@ -40,6 +41,20 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     widget.settings.addListener(_handleSettingsChanged);
+    // 每次进入应用自动检查更新；仅在检测成功且发现新版本时弹窗。
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdateOnLaunch());
+  }
+
+  Future<void> _checkUpdateOnLaunch() async {
+    final result = await UpdateFlow.checkSilently();
+    if (result == null || !result.hasUpdate) return;
+    final version = await UpdateFlow.currentVersion();
+    if (!mounted) return;
+    await UpdateFlow.showUpdateDialog(
+      context,
+      release: result.release,
+      currentVersion: version,
+    );
   }
 
   @override
