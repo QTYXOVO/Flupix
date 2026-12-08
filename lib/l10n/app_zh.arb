@@ -87,8 +87,6 @@
   "toolPitchDesc": "麦克风实时识别音高、音名与音分偏差",
   "toolPuzzleTitle": "数字华容道",
   "toolPuzzleDesc": "自定义图片与 1:1 裁切，支持 3×3 至 5×5",
-  "toolSquishyTitle": "捏捏乐",
-  "toolSquishyDesc": "涂出想捏的部位，按住拖动拉成果冻，松手 Q 弹回弹",
   "toolQqStickerTitle": "QQ 表情包",
   "toolQqStickerDesc": "借助 Shizuku 从 QQ 缓存保存表情到相册",
   "toolEhTitle": "E-Hentai",
@@ -694,27 +692,6 @@
   "puzzleCropHint": "拖动图片调整位置，双指缩放或使用滑块放大；方框内即为最终 1:1 画面。",
   "puzzleReset": "重置",
   "puzzleUseArea": "使用此区域",
-  "squishyTitle": "捏捏乐",
-  "squishySubtitlePaint": "用红色涂出想捏的部位",
-  "squishySubtitlePlay": "按住红色区域拖动，松手 Q 弹回弹",
-  "squishyPaintHint": "在图片上涂抹，红色覆盖的区域就是可以捏的部位；涂好后点「完成」。",
-  "squishyPlayHint": "按住红色区域拖动，对应部位会像果冻一样被拉变形，松手后弹回原样；不满意可以点「重涂」重新选区域。",
-  "squishyUndo": "撤销",
-  "squishyClear": "清空",
-  "squishyChangeImage": "换图",
-  "squishyPickImage": "选择图片",
-  "squishyPickImageHint": "先选一张图片，再用红色涂出想捏的部位。",
-  "squishyPreparing": "正在准备小果冻…",
-  "squishyImportFailed": "图片处理失败：{error}",
-  "@squishyImportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "squishyRepaint": "重涂",
-  "squishyHoldRedArea": "按住红色区域才能捏哦",
   "qqStickerTitle": "QQ 表情包",
   "qqStickerSubtitle": "从 QQ 缓存提取并保存到相册",
   "qqStickerReadStatusFailed": "读取 Shizuku 状态失败",
@@ -1660,5 +1637,198 @@
   "settingsGroupFeatures": "首页显示",
   "settingsGroupNetwork": "网络与权限",
   "settingsGroupAbout": "关于与更新",
-  "settingsNavHome": "返回首页"
+  "settingsNavHome": "返回首页",
+  "xdlTitle": "X 媒体下载",
+  "xdlDesc": "下载单条推文，或按用户批量归档图片与视频。",
+  "xdlTabTweet": "单条推文",
+  "xdlTabUser": "用户归档",
+  "xdlTweetHint": "粘贴 x.com 或 twitter.com 推文链接",
+  "xdlParse": "解析",
+  "xdlParsing": "解析中…",
+  "xdlInvalidLink": "无法识别推文链接，请检查后重试",
+  "xdlInvalidUser": "无法识别用户，请输入用户名或主页链接",
+  "xdlNoMedia": "这条推文没有可下载的媒体",
+  "xdlDownloadAll": "下载全部",
+  "xdlDownload": "下载",
+  "xdlDownloading": "下载中…",
+  "xdlDownloaded": "已保存：{path}",
+  "@xdlDownloaded": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "xdlDownloadFailed": "下载失败：{reason}",
+  "@xdlDownloadFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "xdlMediaPhoto": "图片",
+  "xdlMediaVideo": "视频",
+  "xdlMediaGif": "动图",
+  "xdlMediaCount": "{count} 个媒体",
+  "@xdlMediaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "xdlUserHint": "输入用户名、@用户名 或用户主页链接",
+  "xdlMaxPages": "最大页数",
+  "xdlIgnoreHistory": "忽略历史进度，重新扫描",
+  "xdlStartArchive": "开始归档",
+  "xdlCancel": "取消",
+  "xdlArchiving": "归档中…",
+  "xdlArchiveCancelled": "已取消归档",
+  "xdlArchiveDone": "归档完成：下载 {downloaded}，跳过 {skipped}，失败 {failed}",
+  "@xdlArchiveDone": {
+    "placeholders": {
+      "downloaded": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "xdlArchiveProgress": "已扫描 {scanned} 条推文 · 下载 {downloaded} · 跳过 {skipped} · 失败 {failed}",
+  "@xdlArchiveProgress": {
+    "placeholders": {
+      "scanned": {
+        "type": "int"
+      },
+      "downloaded": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "xdlNeedLogin": "用户归档需要登录态 Cookie",
+  "xdlAccountTitle": "账号配置",
+  "xdlAccountDesc": "用户归档需要 X 的 auth_token 与 ct0，仅加密保存在本机。",
+  "xdlAuthToken": "auth_token",
+  "xdlCt0": "ct0",
+  "xdlSaveAccount": "保存",
+  "xdlClearAccount": "清除",
+  "xdlAccountSaved": "账号凭据已保存",
+  "xdlAccountCleared": "账号凭据已清除",
+  "xdlAccountReady": "已配置账号",
+  "xdlAccountHowTo": "在浏览器登录 x.com 后，打开开发者工具的 Cookie 面板，复制 auth_token 与 ct0。",
+  "xdlClearProgress": "清除归档进度",
+  "xdlProgressCleared": "归档进度已清除",
+  "xdlProgressNotFound": "未找到该用户的归档进度",
+  "xdlFailuresTitle": "失败项",
+  "xdlRetryFailures": "重试失败项",
+  "xdlSavePathHint": "Windows 保存到「下载/Flupix/X」，Android 保存到相册的 Flupix/X。",
+  "xdlErrorNetwork": "网络连接失败，请检查代理或网络后重试",
+  "xdlErrorUnauthorized": "Cookie 已失效，请重新配置账号",
+  "xdlErrorForbidden": "X 拒绝了请求（可能触发风控或 Cookie 失效）",
+  "xdlErrorRateLimited": "触发 X 频率限制，请稍后再试",
+  "xdlErrorNotFound": "推文不存在、已删除或不可见",
+  "xdlErrorEndpointChanged": "X 接口可能已变更，请更新应用后再试",
+  "xdlErrorInvalidResponse": "X 返回了无法识别的数据，请稍后重试",
+  "xdlSelectMedia": "媒体预览",
+  "xdlInitFailed": "初始化失败：{reason}",
+  "@xdlInitFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "xdlAccountSaveFailed": "保存凭据失败：{reason}",
+  "@xdlAccountSaveFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "toolNonogramTitle": "数织",
+  "toolNonogramDesc": "像素逻辑谜题，支持自行创作与分享",
+  "nonogramTitle": "数织",
+  "nonogramSubtitle": "根据行列提示涂出隐藏图案",
+  "nonogramHowToPlay": "每行、每列外侧的数字表示连续涂色格的长度。按提示涂满所有格子，就能还原隐藏的像素图案。",
+  "nonogramCreate": "创建谜题",
+  "nonogramEditTitle": "编辑谜题",
+  "nonogramEdit": "编辑",
+  "nonogramImport": "导入分享码",
+  "nonogramPresets": "推荐谜题",
+  "nonogramMyPuzzles": "我的谜题",
+  "nonogramEmptyCustom": "还没有自建谜题。点击「创建谜题」，画出你的第一张数织吧。",
+  "nonogramPresetHeart": "爱心",
+  "nonogramPresetArrow": "箭头",
+  "nonogramPresetSmiley": "笑脸",
+  "nonogramPlaySubtitle": "选择方块或 X 后点击填涂",
+  "nonogramCellHint": "选择方块或 X 后点击格子填涂，再次点击同一格可取消；按住拖动可连续填涂，从已涂格开始拖动则连续擦除，长按或右键可直接标记。双指拖动可缩放棋盘。",
+  "nonogramSolvedHint": "已完成，点击右上角刷新可再来一局",
+  "nonogramTime": "用时",
+  "nonogramFilled": "已涂",
+  "nonogramReset": "重置",
+  "nonogramSize": "尺寸",
+  "nonogramZoom": "缩放",
+  "nonogramSolvedTitle": "完成！",
+  "nonogramSolvedBody": "你用时 {time} 完成了「{title}」。",
+  "@nonogramSolvedBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "nonogramPlayAgain": "再来一局",
+  "nonogramBackToList": "返回列表",
+  "nonogramShareTitle": "分享谜题",
+  "nonogramShareHint": "复制分享码发给朋友，或让对方用摄像头扫描二维码。",
+  "nonogramShareCodeLabel": "分享码",
+  "nonogramImportTitle": "导入谜题",
+  "nonogramImportHint": "粘贴好友发来的分享码",
+  "nonogramImportFailed": "分享码无效，请检查是否完整后重试",
+  "nonogramImportSuccess": "已导入「{title}」",
+  "@nonogramImportSuccess": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "nonogramImportAction": "导入",
+  "nonogramPaste": "粘贴",
+  "nonogramTitleLabel": "谜题名称",
+  "nonogramTitleHint": "给谜题起个名字",
+  "nonogramDefaultTitle": "未命名谜题",
+  "nonogramSizeHint": "尺寸越大，谜题越复杂。切换尺寸会清空当前图案。",
+  "nonogramFillMode": "涂色",
+  "nonogramMarkMode": "标记",
+  "nonogramEraseMode": "擦除",
+  "nonogramEditorHint": "点击或拖动格子进行绘制，完成后保存即可开始游戏。",
+  "nonogramEmptyPuzzle": "请至少涂一格再保存",
+  "nonogramSavePuzzle": "保存谜题",
+  "nonogramSaveAndShare": "保存并分享",
+  "nonogramDeleteTitle": "删除谜题？",
+  "nonogramDeleteBody": "「{title}」将从我的谜题中移除。",
+  "@nonogramDeleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "nonogramDeleted": "已删除"
 }

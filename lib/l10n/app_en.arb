@@ -80,8 +80,6 @@
   "toolPitchDesc": "Real-time pitch, note name and cent deviation from the microphone",
   "toolPuzzleTitle": "Sliding Puzzle",
   "toolPuzzleDesc": "Custom images with 1:1 cropping, 3×3 to 5×5",
-  "toolSquishyTitle": "Squishy",
-  "toolSquishyDesc": "Paint the areas to squish, drag them into jelly and let go",
   "toolQqStickerTitle": "QQ Stickers",
   "toolQqStickerDesc": "Save stickers from the QQ cache to your gallery using Shizuku",
   "toolEhTitle": "E-Hentai",
@@ -528,20 +526,6 @@
   "puzzleCropHint": "Drag the image to reposition, pinch or use the slider to zoom. The frame shows the final 1:1 view.",
   "puzzleReset": "Reset",
   "puzzleUseArea": "Use this area",
-  "squishyTitle": "Squishy",
-  "squishySubtitlePaint": "Paint the areas you want to squish",
-  "squishySubtitlePlay": "Press and drag the red area, release to bounce back",
-  "squishyPaintHint": "Paint on the picture: the red area can be squished. Tap Done when finished.",
-  "squishyPlayHint": "Press and drag the red area to stretch it like jelly, then release and it springs back. Tap Repaint to choose areas again.",
-  "squishyUndo": "Undo",
-  "squishyClear": "Clear",
-  "squishyChangeImage": "Change image",
-  "squishyPickImage": "Choose image",
-  "squishyPickImageHint": "Pick an image first, then paint the areas you want to squish.",
-  "squishyPreparing": "Preparing the jelly…",
-  "squishyImportFailed": "Failed to process the image: {error}",
-  "squishyRepaint": "Repaint",
-  "squishyHoldRedArea": "Press the red area to squish",
   "qqStickerTitle": "QQ Stickers",
   "qqStickerSubtitle": "Extract stickers from the QQ cache and save them to the gallery",
   "qqStickerReadStatusFailed": "Failed to read Shizuku status",
@@ -821,5 +805,198 @@
   "settingsGroupFeatures": "Home display",
   "settingsGroupNetwork": "Network & permissions",
   "settingsGroupAbout": "About & updates",
-  "settingsNavHome": "Back to home"
+  "settingsNavHome": "Back to home",
+  "xdlTitle": "X Media Downloader",
+  "xdlDesc": "Download a single post, or archive a user's photos and videos.",
+  "xdlTabTweet": "Single post",
+  "xdlTabUser": "User archive",
+  "xdlTweetHint": "Paste an x.com or twitter.com post link",
+  "xdlParse": "Parse",
+  "xdlParsing": "Parsing…",
+  "xdlInvalidLink": "Unrecognized post link. Please check and try again.",
+  "xdlInvalidUser": "Unrecognized user. Enter a username or profile link.",
+  "xdlNoMedia": "This post has no downloadable media",
+  "xdlDownloadAll": "Download all",
+  "xdlDownload": "Download",
+  "xdlDownloading": "Downloading…",
+  "xdlDownloaded": "Saved to: {path}",
+  "@xdlDownloaded": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "xdlDownloadFailed": "Download failed: {reason}",
+  "@xdlDownloadFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "xdlMediaPhoto": "Photo",
+  "xdlMediaVideo": "Video",
+  "xdlMediaGif": "GIF",
+  "xdlMediaCount": "{count} media",
+  "@xdlMediaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "xdlUserHint": "Enter a username, @username, or profile link",
+  "xdlMaxPages": "Max pages",
+  "xdlIgnoreHistory": "Ignore history and rescan",
+  "xdlStartArchive": "Start archive",
+  "xdlCancel": "Cancel",
+  "xdlArchiving": "Archiving…",
+  "xdlArchiveCancelled": "Archive cancelled",
+  "xdlArchiveDone": "Finished: downloaded {downloaded}, skipped {skipped}, failed {failed}",
+  "@xdlArchiveDone": {
+    "placeholders": {
+      "downloaded": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "xdlArchiveProgress": "Scanned {scanned} · downloaded {downloaded} · skipped {skipped} · failed {failed}",
+  "@xdlArchiveProgress": {
+    "placeholders": {
+      "scanned": {
+        "type": "int"
+      },
+      "downloaded": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "xdlNeedLogin": "User archive requires login cookies",
+  "xdlAccountTitle": "Account",
+  "xdlAccountDesc": "User archive needs the auth_token and ct0 cookies. They are encrypted and stored only on this device.",
+  "xdlAuthToken": "auth_token",
+  "xdlCt0": "ct0",
+  "xdlSaveAccount": "Save",
+  "xdlClearAccount": "Clear",
+  "xdlAccountSaved": "Credentials saved",
+  "xdlAccountCleared": "Credentials cleared",
+  "xdlAccountReady": "Account configured",
+  "xdlAccountHowTo": "Sign in to x.com in a browser, open the developer tools Cookie panel, and copy auth_token and ct0.",
+  "xdlClearProgress": "Clear archive progress",
+  "xdlProgressCleared": "Archive progress cleared",
+  "xdlProgressNotFound": "No archive progress found for this user",
+  "xdlFailuresTitle": "Failures",
+  "xdlRetryFailures": "Retry failures",
+  "xdlSavePathHint": "On Windows files go to Downloads/Flupix/X; on Android they go to the Flupix/X album.",
+  "xdlErrorNetwork": "Network error. Check your proxy or connection and try again.",
+  "xdlErrorUnauthorized": "Cookies expired. Please configure the account again.",
+  "xdlErrorForbidden": "X rejected the request (risk control or expired cookies).",
+  "xdlErrorRateLimited": "Rate limited by X. Please try again later.",
+  "xdlErrorNotFound": "The post does not exist, was deleted, or is not visible.",
+  "xdlErrorEndpointChanged": "The X API may have changed. Please update the app.",
+  "xdlErrorInvalidResponse": "X returned unrecognized data. Please try again later.",
+  "xdlSelectMedia": "Media preview",
+  "xdlInitFailed": "Failed to initialize: {reason}",
+  "@xdlInitFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "xdlAccountSaveFailed": "Failed to save credentials: {reason}",
+  "@xdlAccountSaveFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "toolNonogramTitle": "Nonogram",
+  "toolNonogramDesc": "Pixel logic puzzles with your own creations and sharing",
+  "nonogramTitle": "Nonogram",
+  "nonogramSubtitle": "Fill the grid from the row and column clues",
+  "nonogramHowToPlay": "Numbers beside each row and column describe runs of filled cells. Fill every cell to reveal the hidden pixel picture.",
+  "nonogramCreate": "Create puzzle",
+  "nonogramEditTitle": "Edit puzzle",
+  "nonogramEdit": "Edit",
+  "nonogramImport": "Import code",
+  "nonogramPresets": "Featured puzzles",
+  "nonogramMyPuzzles": "My puzzles",
+  "nonogramEmptyCustom": "No puzzles yet. Tap \"Create puzzle\" to draw your first nonogram.",
+  "nonogramPresetHeart": "Heart",
+  "nonogramPresetArrow": "Arrow",
+  "nonogramPresetSmiley": "Smiley",
+  "nonogramPlaySubtitle": "Pick square or X, then tap cells",
+  "nonogramCellHint": "Pick square or X, then tap cells; tap the same cell again to clear. Drag to paint cells, and start the drag on a filled cell to erase. Long-press or right-click to mark. Pinch to zoom the board.",
+  "nonogramSolvedHint": "Solved. Tap refresh in the top-right to play again.",
+  "nonogramTime": "Time",
+  "nonogramFilled": "Filled",
+  "nonogramReset": "Reset",
+  "nonogramSize": "Size",
+  "nonogramZoom": "Zoom",
+  "nonogramSolvedTitle": "Solved!",
+  "nonogramSolvedBody": "You finished \"{title}\" in {time}.",
+  "@nonogramSolvedBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "nonogramPlayAgain": "Play again",
+  "nonogramBackToList": "Back to list",
+  "nonogramShareTitle": "Share puzzle",
+  "nonogramShareHint": "Copy the code and send it to a friend, or let them scan the QR code.",
+  "nonogramShareCodeLabel": "Share code",
+  "nonogramImportTitle": "Import puzzle",
+  "nonogramImportHint": "Paste the share code from a friend",
+  "nonogramImportFailed": "Invalid share code. Check that it is complete and try again.",
+  "nonogramImportSuccess": "Imported \"{title}\"",
+  "@nonogramImportSuccess": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "nonogramImportAction": "Import",
+  "nonogramPaste": "Paste",
+  "nonogramTitleLabel": "Puzzle title",
+  "nonogramTitleHint": "Name your puzzle",
+  "nonogramDefaultTitle": "Untitled puzzle",
+  "nonogramSizeHint": "Larger grids are more challenging. Changing the size clears the current drawing.",
+  "nonogramFillMode": "Fill",
+  "nonogramMarkMode": "Mark",
+  "nonogramEraseMode": "Erase",
+  "nonogramEditorHint": "Tap or drag cells to draw. Save when you are done to start playing.",
+  "nonogramEmptyPuzzle": "Fill at least one cell before saving",
+  "nonogramSavePuzzle": "Save puzzle",
+  "nonogramSaveAndShare": "Save & share",
+  "nonogramDeleteTitle": "Delete puzzle?",
+  "nonogramDeleteBody": "\"{title}\" will be removed from My puzzles.",
+  "@nonogramDeleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "nonogramDeleted": "Deleted"
 }

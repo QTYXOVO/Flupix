@@ -8,6 +8,7 @@ import '../tools/exif_page.dart';
 import '../tools/hash_page.dart';
 import '../tools/markdown_page.dart';
 import '../tools/metronome_page.dart';
+import '../tools/nonogram/nonogram_page.dart';
 import '../tools/password_page.dart';
 import '../tools/pitch_detector_page.dart';
 import '../tools/pixiv_token_page.dart';
@@ -15,9 +16,9 @@ import '../tools/qrcode_page.dart';
 import '../tools/qq_sticker_page.dart';
 import '../tools/sliding_puzzle_page.dart';
 import '../tools/splayer_page.dart';
-import '../tools/squishy_page.dart';
 import '../tools/text_codec_page.dart';
 import '../tools/timestamp_page.dart';
+import '../tools/xdl/xdl_page.dart';
 
 final List<ToolItem> allTools = [
   ToolItem(
@@ -109,12 +110,12 @@ final List<ToolItem> allTools = [
     builder: (_) => const SlidingPuzzlePage(),
   ),
   ToolItem(
-    id: 'squishy',
-    title: (l10n) => l10n.toolSquishyTitle,
-    subtitle: (l10n) => l10n.toolSquishyDesc,
-    icon: Icons.water_drop_rounded,
+    id: 'nonogram',
+    title: (l10n) => l10n.toolNonogramTitle,
+    subtitle: (l10n) => l10n.toolNonogramDesc,
+    icon: Icons.grid_on_rounded,
     category: ToolCategory.game,
-    builder: (_) => const SquishyPage(),
+    builder: (_) => const NonogramPage(),
   ),
   ToolItem(
     id: 'exif',
@@ -156,6 +157,14 @@ final List<ToolItem> allTools = [
     icon: Icons.vpn_key,
     category: ToolCategory.other,
     builder: (_) => const PixivTokenPage(),
+  ),
+  ToolItem(
+    id: 'xdl',
+    title: (l10n) => l10n.xdlTitle,
+    subtitle: (l10n) => l10n.xdlDesc,
+    icon: Icons.download_for_offline_rounded,
+    category: ToolCategory.other,
+    builder: (_) => const XdlPage(),
   ),
 ];
 

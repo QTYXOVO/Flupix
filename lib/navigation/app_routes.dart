@@ -7,6 +7,7 @@ import '../core/eh/eh_download.dart';
 import '../core/eh/eh_models.dart';
 import '../core/eh/eh_repository.dart';
 import '../core/eh/eh_session.dart';
+import '../core/nonogram/nonogram_engine.dart';
 import '../screens/settings_page.dart';
 import '../tools/eh/eh_browse_page.dart';
 import '../tools/eh/eh_detail_page.dart';
@@ -16,6 +17,8 @@ import '../tools/eh/eh_login_page.dart';
 import '../tools/eh/eh_reader_page.dart';
 import '../tools/eh/eh_tag_search_page.dart';
 import '../tools/pixiv_login_page.dart';
+import '../tools/nonogram/nonogram_editor_page.dart';
+import '../tools/nonogram/nonogram_play_page.dart';
 import '../tools/puzzle/puzzle_crop_page.dart';
 import '../tools/qr/qr_scanner_page.dart';
 
@@ -126,6 +129,20 @@ abstract final class AppRoutes {
   }) {
     return MaterialPageRoute<Rect>(
       builder: (_) => PuzzleCropPage(image: image, sourceName: sourceName),
+    );
+  }
+
+  /// 数织编辑器：新建或编辑已有谜题。
+  static Route<void> nonogramEditor({NonogramPuzzle? initial}) {
+    return MaterialPageRoute<void>(
+      builder: (_) => NonogramEditorPage(initial: initial),
+    );
+  }
+
+  /// 数织游玩页。
+  static Route<void> nonogramPlay(NonogramPuzzle puzzle) {
+    return MaterialPageRoute<void>(
+      builder: (_) => NonogramPlayPage(puzzle: puzzle),
     );
   }
 
