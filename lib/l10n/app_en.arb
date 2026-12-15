@@ -70,6 +70,8 @@
   "toolColorDesc": "HEX / RGB / HSL conversion with palette preview",
   "toolAudioConvertTitle": "Audio Converter",
   "toolAudioConvertDesc": "Convert between MP3, WAV, FLAC, M4A and more",
+  "toolPngGifTitle": "PNG to GIF",
+  "toolPngGifDesc": "Combine PNG images into a looping GIF animation",
   "toolPasswordTitle": "Password Generator",
   "toolPasswordDesc": "Secure random passwords with strength rating",
   "toolQrTitle": "QR Code Tool",
@@ -998,5 +1000,123 @@
       }
     }
   },
-  "nonogramDeleted": "Deleted"
+  "nonogramDeleted": "Deleted",
+  "pngGifSubtitle": "Frames play in list order; transparency is kept",
+  "pngGifEmptyTitle": "No images yet",
+  "pngGifEmptyHint": "Pick multiple PNG images to build a GIF in list order. A single image produces a static GIF.",
+  "pngGifPickImages": "Choose PNG images",
+  "pngGifAddImages": "Add images",
+  "pngGifClearAll": "Clear",
+  "pngGifFramesTitle": "Frames",
+  "pngGifFramesCount": "{count} images",
+  "@pngGifFramesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pngGifOrderHint": "List order is playback order. Use the arrows to rearrange.",
+  "pngGifFrameSize": "{width} × {height}",
+  "@pngGifFrameSize": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "pngGifMoveUp": "Move up",
+  "pngGifMoveDown": "Move down",
+  "pngGifDelayLabel": "Frame delay",
+  "pngGifDelayValue": "{ms} ms",
+  "@pngGifDelayValue": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "pngGifDelayHint": "How long each image stays on screen.",
+  "pngGifLoopLabel": "Loop forever",
+  "pngGifLoopHint": "When off, the GIF plays once",
+  "pngGifGenerate": "Generate GIF",
+  "pngGifEncoding": "Encoding frame {done}/{total}…",
+  "@pngGifEncoding": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pngGifPaletteHint": "GIF frames are limited to 256 colors, so photos may lose some color detail.",
+  "pngGifPreviewTitle": "Preview",
+  "pngGifPreviewMeta": "{width} × {height} · {size}",
+  "@pngGifPreviewMeta": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "pngGifSave": "Save GIF",
+  "pngGifSaved": "Saved {name}",
+  "@pngGifSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pngGifSaveFailed": "Save failed: {error}",
+  "@pngGifSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pngGifReadFailed": "Failed to read image: {error}",
+  "@pngGifReadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pngGifSkipInvalid": "Skipped {count} unreadable image(s)",
+  "@pngGifSkipInvalid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pngGifTooMany": "Up to {max} images at a time",
+  "@pngGifTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "pngGifEncodeFailed": "Generation failed: {error}",
+  "@pngGifEncodeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

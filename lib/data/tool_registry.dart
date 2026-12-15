@@ -12,6 +12,7 @@ import '../tools/nonogram/nonogram_page.dart';
 import '../tools/password_page.dart';
 import '../tools/pitch_detector_page.dart';
 import '../tools/pixiv_token_page.dart';
+import '../tools/png_to_gif_page.dart';
 import '../tools/qrcode_page.dart';
 import '../tools/qq_sticker_page.dart';
 import '../tools/sliding_puzzle_page.dart';
@@ -68,6 +69,14 @@ final List<ToolItem> allTools = [
     icon: Icons.graphic_eq_rounded,
     category: ToolCategory.convert,
     builder: (_) => const AudioConvertPage(),
+  ),
+  ToolItem(
+    id: 'png-gif',
+    title: (l10n) => l10n.toolPngGifTitle,
+    subtitle: (l10n) => l10n.toolPngGifDesc,
+    icon: Icons.gif_box_outlined,
+    category: ToolCategory.convert,
+    builder: (_) => const PngToGifPage(),
   ),
   ToolItem(
     id: 'password',

@@ -77,6 +77,8 @@
   "toolColorDesc": "HEX / RGB / HSL 互转与配色预览",
   "toolAudioConvertTitle": "音频格式转换",
   "toolAudioConvertDesc": "MP3、WAV、FLAC、M4A 等格式互转",
+  "toolPngGifTitle": "PNG 转 GIF",
+  "toolPngGifDesc": "多张 PNG 按顺序合成为循环播放的 GIF 动图",
   "toolPasswordTitle": "密码生成",
   "toolPasswordDesc": "安全随机密码与强度评估",
   "toolQrTitle": "二维码工具",
@@ -1830,5 +1832,123 @@
       }
     }
   },
-  "nonogramDeleted": "已删除"
+  "nonogramDeleted": "已删除",
+  "pngGifSubtitle": "按列表顺序合成，保留透明背景",
+  "pngGifEmptyTitle": "还没有添加图片",
+  "pngGifEmptyHint": "选择多张 PNG 图片，按列表顺序合成 GIF 动画；只选一张会生成静态 GIF。",
+  "pngGifPickImages": "选择 PNG 图片",
+  "pngGifAddImages": "添加图片",
+  "pngGifClearAll": "清空",
+  "pngGifFramesTitle": "图片帧",
+  "pngGifFramesCount": "共 {count} 张",
+  "@pngGifFramesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pngGifOrderHint": "列表顺序即播放顺序，可用箭头调整。",
+  "pngGifFrameSize": "{width} × {height}",
+  "@pngGifFrameSize": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "pngGifMoveUp": "上移",
+  "pngGifMoveDown": "下移",
+  "pngGifDelayLabel": "帧间隔",
+  "pngGifDelayValue": "{ms} 毫秒",
+  "@pngGifDelayValue": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "pngGifDelayHint": "每张图片停留的时间，越短动画越快。",
+  "pngGifLoopLabel": "循环播放",
+  "pngGifLoopHint": "关闭后 GIF 只播放一次",
+  "pngGifGenerate": "生成 GIF",
+  "pngGifEncoding": "正在编码第 {done}/{total} 帧…",
+  "@pngGifEncoding": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pngGifPaletteHint": "GIF 每帧最多 256 色，照片类图片可能出现轻微色差。",
+  "pngGifPreviewTitle": "预览",
+  "pngGifPreviewMeta": "{width} × {height} · {size}",
+  "@pngGifPreviewMeta": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "pngGifSave": "保存 GIF",
+  "pngGifSaved": "已保存 {name}",
+  "@pngGifSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pngGifSaveFailed": "保存失败：{error}",
+  "@pngGifSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pngGifReadFailed": "读取图片失败：{error}",
+  "@pngGifReadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pngGifSkipInvalid": "已跳过 {count} 张无法读取的图片",
+  "@pngGifSkipInvalid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pngGifTooMany": "一次最多支持 {max} 张图片",
+  "@pngGifTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "pngGifEncodeFailed": "生成失败：{error}",
+  "@pngGifEncodeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }
