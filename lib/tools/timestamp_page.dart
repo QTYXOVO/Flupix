@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/error_log.dart';
 import '../core/formatters.dart';
 import '../l10n/l10n.dart';
 import '../widgets/ui_kit.dart';
@@ -63,7 +64,8 @@ class _TimestampPageState extends State<TimestampPage> {
         _parsedTime = time;
         _parseError = null;
       });
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       setState(() {
         _parsedTime = null;
         _parseError = AppL10n.current.timestampErrorOutOfRange;

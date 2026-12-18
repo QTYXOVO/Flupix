@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/error_log.dart';
 import '../../core/xdl/xdl_client.dart';
 import '../../core/xdl/xdl_download.dart';
 import '../../core/xdl/xdl_models.dart';
@@ -17,8 +18,7 @@ class XdlPage extends StatefulWidget {
   State<XdlPage> createState() => _XdlPageState();
 }
 
-class _XdlPageState extends State<XdlPage>
-    with SingleTickerProviderStateMixin {
+class _XdlPageState extends State<XdlPage> with SingleTickerProviderStateMixin {
   late final TabController _tabs = TabController(length: 2, vsync: this);
 
   XdlClient? _client;
@@ -58,7 +58,8 @@ class _XdlPageState extends State<XdlPage>
         _credentials = credentials;
         _loading = false;
       });
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _loading = false;
@@ -76,18 +77,6 @@ class _XdlPageState extends State<XdlPage>
     );
     if (outcome == null || !mounted) return;
     setState(() => _credentials = outcome.credentials);
-    final l10n = AppL10n.current;
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            outcome.cleared ? l10n.xdlAccountCleared : l10n.xdlAccountSaved,
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
   }
 
   @override
@@ -161,15 +150,11 @@ class _XdlPageState extends State<XdlPage>
             Text(
               _loadError!,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
-            FilledButton.tonal(
-              onPressed: _init,
-              child: Text(l10n.commonRetry),
-            ),
+            FilledButton.tonal(onPressed: _init, child: Text(l10n.commonRetry)),
           ],
         ),
       ),
@@ -218,7 +203,8 @@ class _XdlAccountSheetState extends State<XdlAccountSheet> {
     final credentials = XdlCredentials(authToken: token, ct0: ct0);
     try {
       await XdlCredentialStore.save(credentials);
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _saving = false;

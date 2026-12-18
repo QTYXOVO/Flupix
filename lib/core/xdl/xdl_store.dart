@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import '../error_log.dart';
 import '../secure_store.dart';
 import 'xdl_models.dart';
 
@@ -90,7 +91,8 @@ abstract final class XdlArchiveStore {
       final decoded = jsonDecode(await file.readAsString());
       if (decoded is Map<String, dynamic>) return decoded;
       if (decoded is Map) return Map<String, dynamic>.from(decoded);
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 数据损坏时按空进度处理，不影响重新归档。
     }
     return {};
@@ -114,7 +116,8 @@ abstract final class XdlArchiveStore {
     try {
       final file = await _file();
       await file.writeAsString(jsonEncode(all));
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 进度写入失败不阻断下载。
     }
   }
@@ -126,7 +129,8 @@ abstract final class XdlArchiveStore {
     try {
       final file = await _file();
       await file.writeAsString(jsonEncode(all));
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 忽略写入失败。
     }
     return true;

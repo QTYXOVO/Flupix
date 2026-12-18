@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/eh/eh_tags.dart';
+import '../../core/error_log.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/ui_kit.dart';
 
@@ -112,13 +113,10 @@ class _EhTagSearchPageState extends State<EhTagSearchPage> {
     );
     if (raw == null || raw.trim().isEmpty) return;
     try {
-      final count = await EhTagStore.importTranslations(raw);
+      await EhTagStore.importTranslations(raw);
       await _load();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.ehTagImported(count))));
-    } on FormatException catch (error) {
+    } on FormatException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -137,10 +135,6 @@ class _EhTagSearchPageState extends State<EhTagSearchPage> {
     if (!confirmed) return;
     await EhTagStore.clearHistory();
     await _load();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.ehTagHistoryCleared)));
   }
 
   Future<void> _clearTranslations() async {
@@ -152,10 +146,6 @@ class _EhTagSearchPageState extends State<EhTagSearchPage> {
     if (!confirmed) return;
     await EhTagStore.clearTranslations();
     await _load();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.ehTagTranslationsCleared)));
   }
 
   Future<bool> _confirm(String title, String message) async {

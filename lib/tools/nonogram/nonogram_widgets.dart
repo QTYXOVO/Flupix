@@ -33,10 +33,8 @@ Future<void> showNonogramShareDialog(
               children: [
                 Text(
                   l10n.nonogramShareHint,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    height: 1.5,
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(height: 1.5, color: scheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 16),
                 Center(
@@ -66,9 +64,8 @@ Future<void> showNonogramShareDialog(
                 const SizedBox(height: 16),
                 Text(
                   l10n.nonogramShareCodeLabel,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: scheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 6),
                 Container(
@@ -80,10 +77,8 @@ Future<void> showNonogramShareDialog(
                   child: SelectableText(
                     code,
                     maxLines: 6,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontFamily: 'monospace',
-                      height: 1.5,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(fontFamily: 'monospace', height: 1.5),
                   ),
                 ),
               ],
@@ -91,11 +86,7 @@ Future<void> showNonogramShareDialog(
           ),
         ),
         actions: [
-          TextButton.icon(
-            onPressed: () => copyText(dialogContext, code),
-            icon: const Icon(Icons.copy_rounded, size: 18),
-            label: Text(l10n.commonCopy),
-          ),
+          CopyTextButton(text: code, label: l10n.commonCopy),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(l10n.commonClose),

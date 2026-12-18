@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../error_log.dart';
 import '../platform_capabilities.dart';
 import 'xdl_client.dart';
 import 'xdl_models.dart';
@@ -126,7 +127,8 @@ class XdlDownloader {
       if (await tempFile.exists()) {
         try {
           await tempFile.delete();
-        } catch (_) {
+        } catch (error, stack) {
+          ErrorLog.instance.reportHandled(error, stack);
           // 临时文件清理失败不影响下载结果。
         }
       }

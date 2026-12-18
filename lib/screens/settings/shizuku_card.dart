@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/error_log.dart';
 import '../../core/platform_capabilities.dart';
 import '../../core/shizuku.dart';
 import '../../l10n/l10n.dart';
@@ -57,7 +58,8 @@ class _ShizukuCardState extends State<ShizukuCard> with WidgetsBindingObserver {
         _status = status;
         _loadingStatus = false;
       });
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _status = null;
@@ -73,14 +75,13 @@ class _ShizukuCardState extends State<ShizukuCard> with WidgetsBindingObserver {
       final granted = await _shizuku.requestPermission();
       if (!mounted) return;
       final l10n = context.l10n;
-      _notify(
-        granted
-            ? l10n.settingsShizukuGrantedMessage
-            : l10n.settingsShizukuDeniedMessage,
-        error: !granted,
-      );
+      // 授权成功后状态卡片会就地刷新，仅在拒绝时给出提示。
+      if (!granted) {
+        _notify(l10n.settingsShizukuDeniedMessage, error: true);
+      }
       await _loadShizukuStatus();
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       _notify(context.l10n.settingsShizukuRequestFailed('$error'), error: true);
     } finally {
@@ -93,7 +94,8 @@ class _ShizukuCardState extends State<ShizukuCard> with WidgetsBindingObserver {
       final opened = await _shizuku.openShizuku();
       if (!mounted) return;
       if (!opened) _notify(context.l10n.settingsShizukuNotFound, error: true);
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       _notify(context.l10n.settingsShizukuOpenFailed('$error'), error: true);
     }

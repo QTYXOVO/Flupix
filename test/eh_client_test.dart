@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flupix/core/eh/eh_client.dart';
 import 'package:flupix/core/eh/eh_exceptions.dart';
 import 'package:flupix/core/eh/eh_models.dart';
+import 'package:flupix/core/eh/eh_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -117,6 +118,21 @@ void main() {
       expect(updated.values['ipb_session_id'], 'abc');
 
       client.dispose();
+    });
+  });
+
+  group('会话客户端重建', () {
+    test('recreateClient 会换新实例并递增版本号', () {
+      final session = EhSession();
+      addTearDown(session.dispose);
+      final first = session.client;
+      final revision = session.clientRevision;
+
+      final second = session.recreateClient();
+
+      expect(identical(second, first), isFalse);
+      expect(session.clientRevision, revision + 1);
+      expect(identical(session.client, second), isTrue);
     });
   });
 }

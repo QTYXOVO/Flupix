@@ -16,20 +16,8 @@ class _PresetPuzzle {
 }
 
 const List<_PresetPuzzle> _presets = <_PresetPuzzle>[
-  _PresetPuzzle('heart', <String>[
-    '.#.#.',
-    '#####',
-    '#####',
-    '.###.',
-    '..#..',
-  ]),
-  _PresetPuzzle('arrow', <String>[
-    '..#..',
-    '.###.',
-    '#.#.#',
-    '..#..',
-    '..#..',
-  ]),
+  _PresetPuzzle('heart', <String>['.#.#.', '#####', '#####', '.###.', '..#..']),
+  _PresetPuzzle('arrow', <String>['..#..', '.###.', '#.#.#', '..#..', '..#..']),
   _PresetPuzzle('smiley', <String>[
     '..######..',
     '.#......#.',
@@ -78,25 +66,20 @@ class _NonogramPageState extends State<NonogramPage> {
   }
 
   Future<void> _edit(NonogramPuzzle puzzle) async {
-    await Navigator.of(context).push<void>(
-      AppRoutes.nonogramEditor(initial: puzzle),
-    );
+    await Navigator.of(context)
+        .push<void>(AppRoutes.nonogramEditor(initial: puzzle));
     if (mounted) await _reload();
   }
 
   Future<void> _import() async {
     final puzzle = await showNonogramImportDialog(
       context,
-      onScan: () =>
-          Navigator.of(context).push<String>(AppRoutes.qrScanner()),
+      onScan: () => Navigator.of(context).push<String>(AppRoutes.qrScanner()),
     );
     if (puzzle == null || !mounted) return;
     await _store.save(puzzle);
     if (!mounted) return;
     await _reload();
-    if (!mounted) return;
-    final l10n = context.l10n;
-    _notify(l10n.nonogramImportSuccess(nonogramTitleText(l10n, puzzle)));
   }
 
   void _play(NonogramPuzzle puzzle) {
@@ -131,15 +114,6 @@ class _NonogramPageState extends State<NonogramPage> {
     await _store.remove(puzzle);
     if (!mounted) return;
     await _reload();
-    if (!mounted) return;
-    _notify(l10n.nonogramDeleted);
-  }
-
-  void _notify(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   String _presetTitle(AppLocalizations l10n, _PresetPuzzle preset) {
@@ -211,10 +185,7 @@ class _NonogramPageState extends State<NonogramPage> {
                           ),
                           FilledButton.tonalIcon(
                             onPressed: _import,
-                            icon: const Icon(
-                              Icons.download_rounded,
-                              size: 18,
-                            ),
+                            icon: const Icon(Icons.download_rounded, size: 18),
                             label: Text(l10n.nonogramImport),
                           ),
                         ],
@@ -271,11 +242,7 @@ class _NonogramPageState extends State<NonogramPage> {
                       children: [
                         for (var i = 0; i < _custom.length; i++) ...[
                           if (i > 0)
-                            const Divider(
-                              height: 1,
-                              indent: 16,
-                              endIndent: 16,
-                            ),
+                            const Divider(height: 1, indent: 16, endIndent: 16),
                           _PuzzleTile(
                             puzzle: _custom[i],
                             onTap: () => _play(_custom[i]),
@@ -324,20 +291,15 @@ class _NonogramPageState extends State<NonogramPage> {
       padding: const EdgeInsets.fromLTRB(4, 20, 4, 10),
       child: Text(
         title,
-        style: Theme.of(
-          context,
-        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(fontWeight: FontWeight.w600),
       ),
     );
   }
 }
 
 class _PuzzleTile extends StatelessWidget {
-  const _PuzzleTile({
-    required this.puzzle,
-    required this.onTap,
-    this.trailing,
-  });
+  const _PuzzleTile({required this.puzzle, required this.onTap, this.trailing});
 
   final NonogramPuzzle puzzle;
   final VoidCallback onTap;

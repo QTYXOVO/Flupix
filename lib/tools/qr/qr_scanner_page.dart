@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/error_log.dart';
 import '../../core/qr/qr_decode.dart';
 import '../../l10n/l10n.dart';
 
@@ -78,7 +79,8 @@ class _QrScannerPageState extends State<QrScannerPage> {
           await candidate.initialize();
           controller = candidate;
           break;
-        } catch (_) {
+        } catch (error, stack) {
+          ErrorLog.instance.reportHandled(error, stack);
           await candidate.dispose();
         }
       }
@@ -100,7 +102,8 @@ class _QrScannerPageState extends State<QrScannerPage> {
       await controller.startImageStream(_handleFrame);
       if (!mounted) return;
       setState(() => _initializing = false);
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 启动失败时必须清空引用：CameraController.dispose() 不会重置
       // value.isInitialized，否则 build 会继续渲染已释放的预览并吞掉错误页。
       _controller = null;
@@ -130,7 +133,8 @@ class _QrScannerPageState extends State<QrScannerPage> {
     if (controller != null) {
       try {
         await controller.dispose();
-      } catch (_) {
+      } catch (error, stack) {
+        ErrorLog.instance.reportHandled(error, stack);
         // 重试前忽略取消失败。
       }
     }
@@ -205,13 +209,15 @@ class _QrScannerPageState extends State<QrScannerPage> {
       if (controller != null) {
         try {
           await controller.stopImageStream();
-        } catch (_) {
+        } catch (error, stack) {
+          ErrorLog.instance.reportHandled(error, stack);
           // 页面即将关闭，停止失败不影响返回结果。
         }
       }
       if (!mounted) return;
       Navigator.of(context).pop(text);
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 单帧解码异常时继续下一帧。
     }
   }

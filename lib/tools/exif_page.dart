@@ -5,10 +5,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/error_log.dart';
 import '../core/exif/exif_data.dart';
 import '../core/exif/exif_parser.dart';
 import '../core/exif/exif_strip.dart';
-import '../core/platform_capabilities.dart';
 import '../l10n/l10n.dart';
 import '../widgets/ui_kit.dart';
 
@@ -64,7 +64,8 @@ class _ExifPageState extends State<ExifPage> {
         _width = dimensions?.$1;
         _height = dimensions?.$2;
       });
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (mounted) _notify(context.l10n.exifLoadFailed('$error'));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -78,7 +79,8 @@ class _ExifPageState extends State<ExifPage> {
       buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
       descriptor = await ui.ImageDescriptor.encoded(buffer);
       return (descriptor.width, descriptor.height);
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       return null;
     } finally {
       descriptor?.dispose();
@@ -114,13 +116,8 @@ class _ExifPageState extends State<ExifPage> {
         dialogTitle: context.l10n.exifStripExport,
       );
       if (uri == null || !mounted) return;
-      // 桌面端返回文件路径，可取到实际另存的文件名；移动端沿用默认名。
-      final segments = uri.pathSegments;
-      final savedName = AppCapabilities.isDesktop && segments.isNotEmpty
-          ? Uri.decodeComponent(segments.last)
-          : target;
-      _notify(context.l10n.exifStripSaved(savedName));
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (mounted) _notify(context.l10n.exifStripFailed('$error'));
     } finally {
       if (mounted) setState(() => _exporting = false);
@@ -164,7 +161,8 @@ class _ExifPageState extends State<ExifPage> {
     try {
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!opened && mounted) _notify(context.l10n.commonError);
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (mounted) _notify(context.l10n.commonError);
     }
   }

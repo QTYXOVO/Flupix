@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../error_log.dart';
 import 'exif_data.dart';
 import 'exif_parser.dart';
 
@@ -52,7 +53,8 @@ MetadataStripResult stripImageMetadata(
         status: MetadataStripStatus.unsupported,
       ),
     };
-  } catch (_) {
+  } catch (error, stack) {
+    ErrorLog.instance.reportHandled(error, stack);
     return MetadataStripResult(
       bytes: bytes,
       status: MetadataStripStatus.unsupported,

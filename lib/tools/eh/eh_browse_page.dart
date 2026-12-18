@@ -9,6 +9,7 @@ import '../../core/eh/eh_image.dart';
 import '../../core/eh/eh_models.dart';
 import '../../core/eh/eh_repository.dart';
 import '../../core/eh/eh_session.dart';
+import '../../core/error_log.dart';
 import '../../l10n/l10n.dart';
 import '../../navigation/app_routes.dart';
 import '../../widgets/ui_kit.dart';
@@ -71,13 +72,15 @@ class _EhBrowsePageState extends State<EhBrowsePage> {
       if (!mounted) return;
       _rebuildRepository();
       await _reload();
-    } on EhException catch (error) {
+    } on EhException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _error = error.message;
         _initialLoading = false;
       });
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _error = context.l10n.ehBrowseInitFailed('$error');
@@ -88,7 +91,9 @@ class _EhBrowsePageState extends State<EhBrowsePage> {
 
   void _rebuildRepository() {
     _repository?.dispose();
-    _repository = EhRepository(_session.client);
+    // repository 与 session 共用同一个客户端，重建时统一向 session 要一个新实例，
+    // 避免把已经关闭的客户端再包一层。
+    _repository = EhRepository(_session.recreateClient());
     final downloads = _downloads;
     if (downloads == null) {
       _downloads = EhDownloadManager(_repository!);
@@ -156,7 +161,8 @@ class _EhBrowsePageState extends State<EhBrowsePage> {
         _hasMore = result.nextCursor != null || result.nextPage >= 0;
         _error = null;
       });
-    } on EhException catch (error) {
+    } on EhException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted || token != _requestToken) return;
       setState(() {
         _error = error.message;
@@ -173,9 +179,13 @@ class _EhBrowsePageState extends State<EhBrowsePage> {
   }
 
   Future<void> _openLogin() async {
+    final revision = _session.clientRevision;
     final result = await Navigator.of(context)
         .push<bool>(AppRoutes.ehLogin(_session));
-    if (result == true && mounted) {
+    if (!mounted) return;
+    // 登录页在 WebView 里捕获 Cookie 时会重置客户端，此时即使用户用系统返回键
+    // 退出（result 为 null），当前 repository 也已经失效，必须重建。
+    if (result == true || _session.clientRevision != revision) {
       _rebuildRepository();
       await _reload();
     }

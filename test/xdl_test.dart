@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:flupix/core/error_log.dart';
 import 'package:flupix/core/xdl/xdl_archive.dart';
 import 'package:flupix/core/xdl/xdl_client.dart';
 import 'package:flupix/core/xdl/xdl_download.dart';
@@ -450,6 +451,9 @@ void main() {
 
       expect(find.textContaining('初始化失败'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, '重试'), findsOneWidget);
+
+      // 初始化失败会写入错误日志，写盘由合并窗口触发，结束前清掉挂起的定时器。
+      await ErrorLog.instance.flush();
     });
   });
 
@@ -584,7 +588,8 @@ void main() {
         () => XdlArchiveStore.load('alice'),
       );
       expect(state?.lastMaxId, isNull);
-      expect(find.text('归档进度已清除'), findsOneWidget);
+      // 成功清除后不再弹出提示条，界面结果即反馈。
+      expect(find.text('归档进度已清除'), findsNothing);
     });
   });
 }

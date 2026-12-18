@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:record/record.dart';
 
+import '../core/error_log.dart';
 import '../core/pitch/pitch_detector.dart';
 import '../l10n/l10n.dart';
 import '../widgets/ui_kit.dart';
@@ -116,7 +117,8 @@ class _PitchDetectorPageState extends State<PitchDetectorPage>
         onError: (Object error) => _handleStreamEnded(error),
         onDone: _handleStreamEnded,
       );
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _starting = false;
@@ -131,7 +133,8 @@ class _PitchDetectorPageState extends State<PitchDetectorPage>
     _subscription = null;
     try {
       await _recorder.stop();
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 已经停止或尚未开始时忽略异常。
     }
     _resetAnalysis();

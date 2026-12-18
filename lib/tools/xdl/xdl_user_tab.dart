@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/error_log.dart';
 import '../../core/xdl/xdl_archive.dart';
 import '../../core/xdl/xdl_client.dart';
 import '../../core/xdl/xdl_download.dart';
@@ -104,16 +105,8 @@ class _XdlUserTabState extends State<XdlUserTab> {
         _archivedInput = input;
         _archivedScreenName = result.user.screenName;
       });
-      _showMessage(
-        result.cancelled
-            ? l10n.xdlArchiveCancelled
-            : l10n.xdlArchiveDone(
-                result.downloaded,
-                result.skipped,
-                result.failed,
-              ),
-      );
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _running = false;
@@ -131,11 +124,11 @@ class _XdlUserTabState extends State<XdlUserTab> {
       return;
     }
     final isNumeric = RegExp(r'^\d+$').hasMatch(input);
-    final remembered = isNumeric &&
-        _archivedInput == input &&
-        _archivedScreenName != null;
+    final remembered =
+        isNumeric && _archivedInput == input && _archivedScreenName != null;
     final credentials = widget.credentials;
-    if (isNumeric && !remembered &&
+    if (isNumeric &&
+        !remembered &&
         (credentials == null || !credentials.isConfigured)) {
       _showMessage(l10n.xdlNeedLogin);
       return;
@@ -158,10 +151,9 @@ class _XdlUserTabState extends State<XdlUserTab> {
       final cleared = await XdlArchiveStore.clear(screenName);
       if (!mounted) return;
       if (cleared) setState(() => _result = null);
-      _showMessage(
-        cleared ? l10n.xdlProgressCleared : l10n.xdlProgressNotFound,
-      );
-    } catch (error) {
+      if (!cleared) _showMessage(l10n.xdlProgressNotFound);
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       _showMessage(xdlErrorMessage(l10n, error));
     } finally {
@@ -274,7 +266,8 @@ class _XdlUserTabState extends State<XdlUserTab> {
                     if (_running) ...[
                       const SizedBox(width: 10),
                       OutlinedButton(
-                        onPressed: () => setState(() => _cancelRequested = true),
+                        onPressed: () =>
+                            setState(() => _cancelRequested = true),
                         child: Text(l10n.xdlCancel),
                       ),
                     ],

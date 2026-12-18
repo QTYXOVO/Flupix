@@ -177,6 +177,12 @@
   "settingsTitle": "设置",
   "settingsSubtitleAndroid": "外观、主题与权限",
   "settingsSubtitleDesktop": "外观、主题与网络",
+  "settingsAppearanceSummary": "外观模式、主题色与界面语言",
+  "settingsFeaturesSummary": "控制首页是否显示当前不可用的功能",
+  "settingsNetworkSummaryDesktop": "配置 Pixiv、E-Hentai 等工具使用的网络代理",
+  "settingsNetworkSummaryAndroid": "查看并授予读取应用数据所需的 Shizuku 权限",
+  "settingsAboutSummary": "版本信息、隐私说明与检查更新",
+  "settingsDeveloperSummary": "错误日志等排查问题使用的工具",
   "settingsAppearanceMode": "外观模式",
   "settingsThemeSystem": "系统",
   "settingsThemeLight": "浅色",
@@ -906,17 +912,6 @@
       }
     }
   },
-  "qrSize": "二维码尺寸",
-  "qrSizePx": "{size} px",
-  "@qrSizePx": {
-    "placeholders": {
-      "size": {
-        "type": "int"
-      }
-    }
-  },
-  "qrUseThemeColor": "使用主题色",
-  "qrUseThemeColorHint": "开启后二维码模块使用当前主题主色",
   "qrModeGenerate": "生成",
   "qrModeDecode": "解析",
   "qrDecodeTip": "选择含二维码的图片，或使用相机实时扫描，识别结果会显示在这里。",
@@ -1948,6 +1943,35 @@
     "placeholders": {
       "error": {
         "type": "String"
+      }
+    }
+  },
+  "settingsGroupDeveloper": "开发者选项",
+  "settingsDeveloperErrorLog": "错误信息",
+  "settingsDeveloperErrorLogHint": "查看未捕获异常、业务错误与运行日志，可复制或清空记录。",
+  "errorLogTitle": "错误信息",
+  "errorLogSubtitle": "应用运行期间捕获的异常与日志",
+  "errorLogEmpty": "暂无错误信息",
+  "errorLogEmptyHint": "应用运行过程中捕获的异常与日志会显示在这里。",
+  "errorLogSourceFramework": "界面异常",
+  "errorLogSourceAsync": "异步异常",
+  "errorLogSourcePlatform": "平台异常",
+  "errorLogSourceHandled": "业务异常",
+  "errorLogSourceLog": "运行日志",
+  "errorLogFilterAll": "全部",
+  "errorLogFilterError": "错误",
+  "errorLogFilterWarning": "警告",
+  "errorLogFilterInfo": "日志",
+  "errorLogFilterEmpty": "该分类下暂无记录",
+  "errorLogCopyAll": "复制全部",
+  "errorLogClear": "清空记录",
+  "errorLogCleared": "已清空错误信息",
+  "errorLogStackLabel": "堆栈信息",
+  "errorLogCount": "共 {count} 条记录",
+  "@errorLogCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

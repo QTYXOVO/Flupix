@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 
 import '../eh/eh_cookie_store.dart';
+import '../error_log.dart';
 import '../pixiv_auth.dart';
 import '../platform_capabilities.dart';
 import 'xdl_models.dart';
@@ -271,7 +272,8 @@ class XdlClient {
         onProgress?.call(received, total);
       }
       await sink.flush();
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       await sink.close();
       if (await target.exists()) {
         await target.delete();
@@ -364,7 +366,8 @@ class XdlClient {
       if (decoded is Map<String, dynamic>) return decoded;
       if (decoded is Map) return Map<String, dynamic>.from(decoded);
       return null;
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       return null;
     }
   }

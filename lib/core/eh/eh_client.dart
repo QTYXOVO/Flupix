@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../../l10n/l10n.dart';
+import '../error_log.dart';
 import 'eh_cookie_jar.dart';
 import 'eh_exceptions.dart';
 import 'eh_models.dart';
@@ -96,7 +97,8 @@ class EhClient {
     try {
       final decoded = jsonDecode(response.text);
       if (decoded is Map<String, dynamic>) return decoded;
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 统一在下面抛出。
     }
     throw EhParseException(AppL10n.current.ehParseApiInvalid);
@@ -179,13 +181,15 @@ class EhClient {
         if (attempt >= 2) {
           throw EhNetworkException(AppL10n.current.ehNetTimeout);
         }
-      } on SocketException catch (error) {
+      } on SocketException catch (error, stack) {
+        ErrorLog.instance.reportHandled(error, stack);
         if (attempt >= 2) {
           throw EhNetworkException(
             AppL10n.current.ehNetConnectFailed(error.message),
           );
         }
-      } on IOException catch (error) {
+      } on IOException catch (error, stack) {
+        ErrorLog.instance.reportHandled(error, stack);
         if (attempt >= 2) {
           throw EhNetworkException(
             AppL10n.current.ehNetRequestFailed('$error'),

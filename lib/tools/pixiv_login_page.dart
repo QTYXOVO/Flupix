@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
+import '../core/error_log.dart';
 import '../core/pixiv_auth.dart';
 import '../l10n/l10n.dart';
 
@@ -135,7 +136,8 @@ class _PixivCookiePageState extends State<PixivCookiePage> {
         return;
       }
       Navigator.of(context).pop(session);
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.pixivCookieReadFailed)),

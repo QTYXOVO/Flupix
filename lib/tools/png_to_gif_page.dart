@@ -1,4 +1,3 @@
-import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -6,8 +5,10 @@ import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../core/error_log.dart';
 import '../core/gif/gif_encoder.dart';
 import '../l10n/l10n.dart';
+import '../widgets/app_motion.dart';
 import '../widgets/ui_kit.dart';
 
 /// 画布最长边上限，避免超大图片编码过慢、内存占用过高。
@@ -71,7 +72,8 @@ class _PngToGifPageState extends State<PngToGifPage> {
               height: size.$2,
             ),
           );
-        } catch (_) {
+        } catch (error, stack) {
+          ErrorLog.instance.reportHandled(error, stack);
           failed++;
         }
       }
@@ -85,7 +87,8 @@ class _PngToGifPageState extends State<PngToGifPage> {
       } else if (failed > 0) {
         _notify(context.l10n.pngGifSkipInvalid(failed));
       }
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (mounted) _notify(context.l10n.pngGifReadFailed('$error'));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -99,7 +102,8 @@ class _PngToGifPageState extends State<PngToGifPage> {
       buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
       descriptor = await ui.ImageDescriptor.encoded(buffer);
       return (descriptor.width, descriptor.height);
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       return null;
     } finally {
       descriptor?.dispose();
@@ -179,13 +183,11 @@ class _PngToGifPageState extends State<PngToGifPage> {
           canvasHeight: canvasHeight,
         );
         // 量化与 LZW 较耗时，放到独立 isolate，避免界面卡顿。
-        final frameBytes = await Isolate.run(
-          () => GifEncoder.encodeFrame(
-            rgba: rgba,
-            width: canvasWidth,
-            height: canvasHeight,
-            delayMs: delayMs,
-          ),
+        final frameBytes = await encodeGifFrameAsync(
+          rgba: rgba,
+          width: canvasWidth,
+          height: canvasHeight,
+          delayMs: delayMs,
         );
         output.add(frameBytes);
         if (mounted) setState(() => _encodeDone = i + 1);
@@ -199,7 +201,8 @@ class _PngToGifPageState extends State<PngToGifPage> {
         _gifWidth = canvasWidth;
         _gifHeight = canvasHeight;
       });
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (mounted) _notify(context.l10n.pngGifEncodeFailed('$error'));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -268,8 +271,8 @@ class _PngToGifPageState extends State<PngToGifPage> {
         dialogTitle: context.l10n.pngGifSave,
       );
       if (uri == null || !mounted) return;
-      _notify(context.l10n.pngGifSaved(name));
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (mounted) _notify(context.l10n.pngGifSaveFailed('$error'));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -293,7 +296,12 @@ class _PngToGifPageState extends State<PngToGifPage> {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 860),
-          child: _hasFrames ? _buildContent(context) : _buildEmpty(context),
+          child: AnimatedContentSwitch(
+            child: KeyedSubtree(
+              key: ValueKey<bool>(_hasFrames),
+              child: _hasFrames ? _buildContent(context) : _buildEmpty(context),
+            ),
+          ),
         ),
       ),
     );

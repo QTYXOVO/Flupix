@@ -8,10 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/error_log.dart';
 import '../core/platform_capabilities.dart';
 import '../core/qr/qr_decode.dart';
 import '../l10n/l10n.dart';
 import '../navigation/app_routes.dart';
+import '../widgets/app_motion.dart';
 import '../widgets/ui_kit.dart';
 
 class QrCodePage extends StatefulWidget {
@@ -40,8 +42,6 @@ class _QrCodePageState extends State<QrCodePage> {
   final TextEditingController _input = TextEditingController(
     text: 'https://flutter.dev',
   );
-  double _size = 240;
-  bool _useThemeColor = false;
   bool _saving = false;
 
   _QrMode _mode = _QrMode.generate;
@@ -75,7 +75,8 @@ class _QrCodePageState extends State<QrCodePage> {
       final bytes = await file.readAsBytes();
       if (!mounted) return;
       await _decodeBytes(bytes);
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _decoding = false;
@@ -110,7 +111,8 @@ class _QrCodePageState extends State<QrCodePage> {
           _decodeError = null;
         }
       });
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _decoding = false;
@@ -160,7 +162,8 @@ class _QrCodePageState extends State<QrCodePage> {
       final bytes = await image.readAsBytes();
       if (!mounted) return;
       await _decodeBytes(bytes);
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _decoding = false;
@@ -193,7 +196,8 @@ class _QrCodePageState extends State<QrCodePage> {
     try {
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!opened && mounted) _notify(context.l10n.commonError);
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (mounted) _notify(context.l10n.commonError);
     }
   }
@@ -229,9 +233,14 @@ class _QrCodePageState extends State<QrCodePage> {
           ),
         ),
         Expanded(
-          child: _mode == _QrMode.generate
-              ? _buildGenerate(context)
-              : _buildDecode(context),
+          child: AnimatedContentSwitch(
+            child: KeyedSubtree(
+              key: ValueKey<_QrMode>(_mode),
+              child: _mode == _QrMode.generate
+                  ? _buildGenerate(context)
+                  : _buildDecode(context),
+            ),
+          ),
         ),
       ],
     );
@@ -319,23 +328,14 @@ class _QrCodePageState extends State<QrCodePage> {
     );
   }
 
-  /// 与白色背景对比度不足 3:1 的主题色会让二维码难以识别，此时回退到深色。
-  Color _readableQrColor(Color color) {
-    final contrast = 1.05 / (color.computeLuminance() + 0.05);
-    return contrast >= 3 ? color : const Color(0xFF101010);
-  }
-
   Future<void> _saveQrImage() async {
     if (_saving) return;
     final content = _input.text.trim();
     if (content.isEmpty || utf8.encode(content).length > 1800) return;
     final l10n = context.l10n;
-    final foreground = _useThemeColor
-        ? _readableQrColor(Theme.of(context).colorScheme.primary)
-        : const Color(0xFF101010);
     setState(() => _saving = true);
     try {
-      final bytes = await _renderQrPng(content, foreground);
+      final bytes = await _renderQrPng(content);
       if (!mounted) return;
       if (bytes == null) {
         _notify(l10n.qrSaveFailed(l10n.commonError));
@@ -349,12 +349,8 @@ class _QrCodePageState extends State<QrCodePage> {
         dialogTitle: l10n.qrSaveImage,
       );
       if (uri == null || !mounted) return;
-      final segments = uri.pathSegments;
-      final savedName = AppCapabilities.isDesktop && segments.isNotEmpty
-          ? Uri.decodeComponent(segments.last)
-          : target;
-      _notify(l10n.qrSaveSuccess(savedName));
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (mounted) _notify(l10n.qrSaveFailed('$error'));
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -362,9 +358,10 @@ class _QrCodePageState extends State<QrCodePage> {
   }
 
   /// 以高分辨率渲染带白色静区的 PNG，保证保存的图片可直接被扫码识别。
-  Future<Uint8List?> _renderQrPng(String content, Color foreground) async {
+  Future<Uint8List?> _renderQrPng(String content) async {
     const imageSize = 1024.0;
     const margin = 64.0;
+    const foreground = Color(0xFF101010);
     final total = imageSize + margin * 2;
     final painter = QrPainter(
       data: content,
@@ -411,9 +408,7 @@ class _QrCodePageState extends State<QrCodePage> {
     final textTheme = Theme.of(context).textTheme;
     final content = _input.text.trim();
     final tooLong = utf8.encode(content).length > 1800;
-    final foreground = _useThemeColor
-        ? _readableQrColor(scheme.primary)
-        : const Color(0xFF101010);
+    const foreground = Color(0xFF101010);
 
     return Align(
       alignment: Alignment.topCenter,
@@ -482,8 +477,7 @@ class _QrCodePageState extends State<QrCodePage> {
                   : Center(
                       child: LayoutBuilder(
                         builder: (context, constraints) {
-                          final maxWidth = constraints.maxWidth - 8;
-                          final qrSize = _size > maxWidth ? maxWidth : _size;
+                          final qrSize = constraints.maxWidth.clamp(0.0, 240.0);
                           return QrImageView(
                             data: content,
                             version: QrVersions.auto,
@@ -517,15 +511,7 @@ class _QrCodePageState extends State<QrCodePage> {
                   ),
                 ),
                 if (content.isNotEmpty)
-                  TextButton.icon(
-                    onPressed: () => copyText(
-                      context,
-                      content,
-                      message: l10n.qrCopiedContent,
-                    ),
-                    icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: Text(l10n.qrCopyContent),
-                  ),
+                  CopyTextButton(text: content, label: l10n.qrCopyContent),
                 if (content.isNotEmpty && !tooLong)
                   TextButton.icon(
                     onPressed: _saving ? null : _saveQrImage,
@@ -539,46 +525,6 @@ class _QrCodePageState extends State<QrCodePage> {
                     label: Text(l10n.qrSaveImage),
                   ),
               ],
-            ),
-            const SizedBox(height: 8),
-            SectionCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(l10n.qrSize, style: textTheme.titleSmall),
-                      const Spacer(),
-                      Text(
-                        l10n.qrSizePx(_size.round()),
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Slider(
-                    value: _size,
-                    min: 160,
-                    max: 360,
-                    divisions: 10,
-                    label: '${_size.round()}',
-                    onChanged: (value) => setState(() => _size = value),
-                  ),
-                  const Divider(height: 20),
-                  Material(
-                    type: MaterialType.transparency,
-                    child: SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.qrUseThemeColor),
-                      subtitle: Text(l10n.qrUseThemeColorHint),
-                      value: _useThemeColor,
-                      onChanged: (value) =>
-                          setState(() => _useThemeColor = value),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ],
         ),
@@ -603,11 +549,7 @@ class _QrCodePageState extends State<QrCodePage> {
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  actions,
-                  const SizedBox(height: 16),
-                  results,
-                ],
+                children: [actions, const SizedBox(height: 16), results],
               );
         return Align(
           alignment: Alignment.topCenter,
@@ -837,15 +779,7 @@ class _QrCodePageState extends State<QrCodePage> {
           Wrap(
             spacing: 4,
             children: [
-              TextButton.icon(
-                onPressed: () => copyText(
-                  context,
-                  text,
-                  message: l10n.qrCopiedContent,
-                ),
-                icon: const Icon(Icons.copy_rounded, size: 18),
-                label: Text(l10n.qrCopyContent),
-              ),
+              CopyTextButton(text: text, label: l10n.qrCopyContent),
               if (canOpen)
                 TextButton.icon(
                   onPressed: () => _openDecoded(text),

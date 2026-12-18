@@ -6,6 +6,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import '../../core/eh/eh_exceptions.dart';
 import '../../core/eh/eh_models.dart';
 import '../../core/eh/eh_session.dart';
+import '../../core/error_log.dart';
 import '../../l10n/l10n.dart';
 
 /// E-Hentai / ExHentai 登录：WebView 抓 Cookie，手动粘贴兜底。
@@ -53,7 +54,8 @@ class _EhLoginPageState extends State<EhLoginPage> {
         for (final cookie in cookies) {
           if (cookie.value.isNotEmpty) account[cookie.name] = cookie.value;
         }
-      } catch (_) {
+      } catch (error, stack) {
+        ErrorLog.instance.reportHandled(error, stack);
         // 单个域名读取失败不影响其它域名。
       }
     }
@@ -64,7 +66,8 @@ class _EhLoginPageState extends State<EhLoginPage> {
       for (final cookie in cookies) {
         if (cookie.value.isNotEmpty) ex[cookie.name] = cookie.value;
       }
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 里站 Cookie 缺失时仍可继续，稍后会重新换取 igneous。
     }
 
@@ -116,7 +119,8 @@ class _EhLoginPageState extends State<EhLoginPage> {
       var ok = false;
       try {
         ok = await probe.validateLogin();
-      } on EhException catch (error) {
+      } on EhException catch (error, stack) {
+        ErrorLog.instance.reportHandled(error, stack);
         if (mounted) setState(() => _message = error.message);
       } finally {
         probe.dispose();
@@ -160,7 +164,8 @@ class _EhLoginPageState extends State<EhLoginPage> {
       await widget.session.refreshExAccess();
       if (!mounted) return;
       setState(() => _message = context.l10n.ehLoginExGranted);
-    } on EhException catch (error) {
+    } on EhException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       final fallback = await _fetchExViaWebView();
       final igneous = fallback?.igneous;
       if (igneous != null && igneous != 'mystery') {
@@ -190,7 +195,8 @@ class _EhLoginPageState extends State<EhLoginPage> {
         const Duration(seconds: 30),
         onTimeout: () => const EhCookie.empty(),
       );
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       return null;
     } finally {
       if (identical(_webExCompleter, completer)) _webExCompleter = null;
@@ -238,7 +244,8 @@ class _EhLoginPageState extends State<EhLoginPage> {
             domain: cookie.domain,
           );
         }
-      } catch (_) {
+      } catch (error, stack) {
+        ErrorLog.instance.reportHandled(error, stack);
         // 单个域名清理失败不影响其它域名。
       }
     }
@@ -297,7 +304,8 @@ class _EhLoginPageState extends State<EhLoginPage> {
       if (!mounted) return;
       await _refreshEx(quiet: true);
       if (mounted) _pop();
-    } on EhException catch (error) {
+    } on EhException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (mounted) setState(() => _message = error.message);
     } finally {
       probe.dispose();

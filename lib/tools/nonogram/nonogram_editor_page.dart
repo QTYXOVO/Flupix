@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/error_log.dart';
 import '../../core/nonogram/nonogram_engine.dart';
 import '../../core/nonogram/nonogram_store.dart';
 import '../../l10n/l10n.dart';
@@ -94,7 +95,8 @@ class _NonogramEditorPageState extends State<NonogramEditorPage> {
       }
       await _store.save(puzzle);
       return puzzle;
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (mounted) _notify('$error');
       return null;
     } finally {

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/eh/eh_exceptions.dart';
 import '../../core/eh/eh_models.dart';
 import '../../core/eh/eh_repository.dart';
+import '../../core/error_log.dart';
 import '../../l10n/l10n.dart';
 
 /// 阅读器状态：按页加载、预读、限流暂停与进度落盘。
@@ -110,14 +111,16 @@ class EhReaderController extends ChangeNotifier {
       _pages[index] = page;
       notifyListeners();
       return page;
-    } on EhException catch (error) {
+    } on EhException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       _errors[index] = error.message;
       if (error is EhRateLimited) {
         _rateLimitedUntil = DateTime.now().add(error.retryAfter);
         _queue.clear();
       }
       rethrow;
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       _errors[index] = AppL10n.current.ehReaderPageLoadFailed;
       rethrow;
     } finally {
@@ -160,11 +163,13 @@ class EhReaderController extends ChangeNotifier {
         referer: page.pageUrl,
       );
       _prefetched.add(index);
-    } on EhRateLimited catch (error) {
+    } on EhRateLimited catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       _rateLimitedUntil = DateTime.now().add(error.retryAfter);
       _queue.clear();
       notifyListeners();
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 预读失败不打断当前页，用户翻到该页时会再次请求。
     }
   }

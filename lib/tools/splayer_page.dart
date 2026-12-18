@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/error_log.dart';
 import '../core/formatters.dart';
 import '../core/splayer/splayer_client.dart';
 import '../l10n/l10n.dart';
@@ -124,7 +125,8 @@ class _SPlayerPageState extends State<SPlayerPage> {
         if (!_seeking) _pendingSeekMs = null;
         if (!_volumeDragging) _pendingVolumePercent = null;
       });
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted || currentGeneration != _generation) return;
       setState(() {
         _error = _describeError(error);
@@ -154,7 +156,8 @@ class _SPlayerPageState extends State<SPlayerPage> {
     if (client == null) return;
     try {
       await action(client);
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _pendingSeekMs = null;

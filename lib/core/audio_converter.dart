@@ -13,6 +13,7 @@ import 'package:ffmpeg_kit_flutter_new_audio/statistics.dart';
 import 'package:ffmpeg_kit_flutter_new_audio/stream_information.dart';
 
 import '../l10n/l10n.dart';
+import 'error_log.dart';
 import 'platform_capabilities.dart';
 
 /// 支持的输出格式。
@@ -250,13 +251,15 @@ class AudioConvertService {
         final firstLine = '${result.stdout}'.split('\n').first.trim();
         final match = RegExp(r'ffmpeg version (\S+)').firstMatch(firstLine);
         return match?.group(1) ?? firstLine;
-      } catch (_) {
+      } catch (error, stack) {
+        ErrorLog.instance.reportHandled(error, stack);
         return null;
       }
     }
     try {
       return await FFmpegKitConfig.getFFmpegVersion();
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       return null;
     }
   }
@@ -286,7 +289,8 @@ class AudioConvertService {
     Map<String, dynamic> json;
     try {
       json = jsonDecode('${result.stdout}') as Map<String, dynamic>;
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       throw AudioConversionException(AppL10n.current.audioProbeParseFailed);
     }
 

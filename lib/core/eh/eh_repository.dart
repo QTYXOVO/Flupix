@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../l10n/l10n.dart';
+import '../error_log.dart';
 import 'eh_client.dart';
 import 'eh_exceptions.dart';
 import 'eh_models.dart';
@@ -228,7 +229,8 @@ class EhProgressStore {
       if (decoded is Map<String, dynamic>) {
         return ReadingProgress.fromJson(decoded);
       }
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 损坏的进度按未读处理。
     }
     return null;
@@ -248,7 +250,8 @@ class EhProgressStore {
           final progress = ReadingProgress.fromJson(decoded);
           if (progress != null) result.add(progress);
         }
-      } catch (_) {
+      } catch (error, stack) {
+        ErrorLog.instance.reportHandled(error, stack);
         // 单条损坏不影响其它记录。
       }
     }
@@ -338,7 +341,8 @@ class EhDiskCache {
       }
       await file.setLastModified(DateTime.now());
       return bytes;
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       return null;
     }
   }
@@ -355,7 +359,8 @@ class EhDiskCache {
         await _evict();
         _evicting = false;
       }
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 缓存失败不影响阅读。
     }
   }
@@ -383,7 +388,8 @@ class EhDiskCache {
         await file.delete();
         total -= size;
       }
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 清理失败忽略。
     }
   }

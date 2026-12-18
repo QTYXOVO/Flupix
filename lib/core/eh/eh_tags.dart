@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import '../error_log.dart';
 
 /// E-Hentai 标签命名空间的中文名。
 const Map<String, String> ehTagNamespaceLabels = {
@@ -124,7 +125,8 @@ class EhTagStore {
         entries.sort((a, b) => b.lastUsed.compareTo(a.lastUsed));
         return entries;
       }
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 损坏的历史按空处理。
     }
     return [];
@@ -174,7 +176,8 @@ class EhTagStore {
               entry.key.toString().toLowerCase(): entry.value.toString().trim(),
         };
       }
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 损坏的翻译库按空处理。
     }
     return {};

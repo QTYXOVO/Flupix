@@ -8,6 +8,8 @@ import '../core/eh/eh_models.dart';
 import '../core/eh/eh_repository.dart';
 import '../core/eh/eh_session.dart';
 import '../core/nonogram/nonogram_engine.dart';
+import '../screens/settings/error_log_page.dart';
+import '../screens/settings/settings_section_page.dart';
 import '../screens/settings_page.dart';
 import '../tools/eh/eh_browse_page.dart';
 import '../tools/eh/eh_detail_page.dart';
@@ -36,6 +38,23 @@ abstract final class AppRoutes {
     return MaterialPageRoute<void>(
       builder: (_) => SettingsPage(settings: settings),
     );
+  }
+
+  /// 设置分类子页：根设置页只保留入口，具体内容在子页内展示。
+  static Route<void> settingsSection({
+    required String title,
+    required String subtitle,
+    required Widget child,
+  }) {
+    return MaterialPageRoute<void>(
+      builder: (_) =>
+          SettingsSectionPage(title: title, subtitle: subtitle, child: child),
+    );
+  }
+
+  /// 开发者选项：查看运行期间捕获的错误信息与堆栈。
+  static Route<void> errorLog() {
+    return MaterialPageRoute<void>(builder: (_) => const ErrorLogPage());
   }
 
   static Route<String> pixivOAuth(String challenge) {

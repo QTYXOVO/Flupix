@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/tool_registry.dart';
 import '../../l10n/l10n.dart';
 import '../../models/tool_item.dart';
+import '../../widgets/app_motion.dart';
 import '../../widgets/ui_kit.dart';
 
 /// 移动端两列网格中的紧凑卡片。
@@ -56,7 +57,11 @@ class MobileToolCard extends StatelessWidget {
                           ),
                         ),
                         const Spacer(),
-                        if (favorite) const _PinMark(),
+                        PopSwitcher(
+                          child: favorite
+                              ? const _PinMark()
+                              : const SizedBox.shrink(),
+                        ),
                         if (tool.requiresShizuku) ...[
                           const SizedBox(width: 4),
                           const _ShizukuBadge(),
@@ -204,28 +209,33 @@ class _DesktopToolCardState extends State<DesktopToolCard> {
                   ),
                 ),
                 const SizedBox(width: 4),
-                if (widget.favorite)
-                  IconButton(
-                    tooltip: l10n.homeFavoriteRemove,
-                    visualDensity: VisualDensity.compact,
-                    onPressed: widget.onToggleFavorite,
-                    icon: Icon(
-                      Icons.push_pin_rounded,
-                      size: 18,
-                      color: scheme.primary,
-                    ),
-                  )
-                else if (_hovering && enabled)
-                  IconButton(
-                    tooltip: l10n.homeFavoriteAdd,
-                    visualDensity: VisualDensity.compact,
-                    onPressed: widget.onToggleFavorite,
-                    icon: Icon(
-                      Icons.push_pin_outlined,
-                      size: 18,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
+                PopSwitcher(
+                  child: widget.favorite
+                      ? IconButton(
+                          key: const ValueKey<String>('favorite-pin'),
+                          tooltip: l10n.homeFavoriteRemove,
+                          visualDensity: VisualDensity.compact,
+                          onPressed: widget.onToggleFavorite,
+                          icon: Icon(
+                            Icons.push_pin_rounded,
+                            size: 18,
+                            color: scheme.primary,
+                          ),
+                        )
+                      : _hovering && enabled
+                      ? IconButton(
+                          key: const ValueKey<String>('favorite-hover'),
+                          tooltip: l10n.homeFavoriteAdd,
+                          visualDensity: VisualDensity.compact,
+                          onPressed: widget.onToggleFavorite,
+                          icon: Icon(
+                            Icons.push_pin_outlined,
+                            size: 18,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
               ],
             ),
           ),

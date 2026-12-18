@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/app_settings.dart';
+import '../core/error_log.dart';
 import '../core/platform_capabilities.dart';
 import '../core/shizuku.dart';
 import '../l10n/l10n.dart';
@@ -66,14 +67,16 @@ class _QqStickerPageState extends State<QqStickerPage> {
           _selected.clear();
         }
       });
-    } on PlatformException catch (error) {
+    } on PlatformException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _loading = false;
         _isError = true;
         _message = error.message ?? context.l10n.qqStickerReadStatusFailed;
       });
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _loading = false;
@@ -114,14 +117,16 @@ class _QqStickerPageState extends State<QqStickerPage> {
             ? context.l10n.qqStickerNoStickers
             : context.l10n.qqStickerFoundPacks(packs.length);
       });
-    } on PlatformException catch (error) {
+    } on PlatformException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _scanning = false;
         _isError = true;
         _message = error.message ?? context.l10n.qqStickerScanFailed;
       });
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _scanning = false;
@@ -170,23 +175,16 @@ class _QqStickerPageState extends State<QqStickerPage> {
             : '${context.l10n.qqStickerSavedToFolder(saved)}'
                   '${failed > 0 ? context.l10n.qqStickerSaveFailedSuffix(failed) : ''}';
       });
-      if (saved > 0) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.qqStickerSavedToGallery(saved)),
-            ),
-          );
-      }
-    } on PlatformException catch (error) {
+    } on PlatformException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _saving = false;
         _isError = true;
         _message = error.message ?? context.l10n.qqStickerSaveFailed;
       });
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _saving = false;

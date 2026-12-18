@@ -180,12 +180,10 @@ class _PasswordPageState extends State<PasswordPage> {
                       label: Text(l10n.passwordRegenerate),
                     ),
                     const SizedBox(width: 8),
-                    IconButton.filled(
+                    CopyIconButton(
+                      filled: true,
                       tooltip: l10n.passwordCopyTooltip,
-                      onPressed: _password.isEmpty
-                          ? null
-                          : () => copyText(context, _password),
-                      icon: const Icon(Icons.copy_rounded),
+                      text: _password,
                     ),
                   ],
                 ),

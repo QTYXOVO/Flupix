@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../error_log.dart';
 import '../secure_store.dart';
 import 'eh_models.dart';
 
@@ -17,7 +18,8 @@ class EhCookieStore {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is Map<String, dynamic>) return EhCookie.fromJson(decoded);
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 旧数据损坏时按未登录处理。
     }
     return const EhCookie.empty();

@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/error_log.dart';
 import '../core/formatters.dart';
 import '../core/pixiv_auth.dart';
 import '../core/platform_capabilities.dart';
 import '../l10n/l10n.dart';
 import '../navigation/app_routes.dart';
+import '../widgets/app_motion.dart';
 import '../widgets/ui_kit.dart';
 
 class PixivTokenPage extends StatefulWidget {
@@ -94,9 +96,11 @@ class _PixivTokenPageState extends State<PixivTokenPage> {
         _showRefresh = false;
       });
       _notify(l10n.pixivLoginSuccess);
-    } on PixivAuthException catch (error) {
+    } on PixivAuthException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       _notify(error.message, error: true);
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       _notify(l10n.pixivLoginFailed('$error'), error: true);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -117,9 +121,11 @@ class _PixivTokenPageState extends State<PixivTokenPage> {
       if (!mounted) return;
       setState(() => _token = refreshed);
       _notify(l10n.pixivTokenRefreshed);
-    } on PixivAuthException catch (error) {
+    } on PixivAuthException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       _notify(error.message, error: true);
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       _notify(l10n.pixivRefreshFailed('$error'), error: true);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -216,31 +222,50 @@ class _PixivTokenPageState extends State<PixivTokenPage> {
                   onRefresh: _refresh,
                   onClear: _clear,
                 ),
-                if (_message != null) ...[
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Icon(
-                        _isError
-                            ? Icons.error_outline
-                            : Icons.check_circle_outline,
-                        size: 18,
-                        color: _isError ? scheme.error : scheme.primary,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          _message!,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: _isError
-                                ? scheme.error
-                                : scheme.onSurfaceVariant,
+                AnimatedSwitcher(
+                  duration: AppMotion.normal,
+                  switchInCurve: AppMotion.enter,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, -0.12),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: _message == null
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          key: ValueKey<String>(
+                            '${_isError ? 'error' : 'ok'}-${_message!}',
+                          ),
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Row(
+                            children: [
+                              Icon(
+                                _isError
+                                    ? Icons.error_outline
+                                    : Icons.check_circle_outline,
+                                size: 18,
+                                color: _isError ? scheme.error : scheme.primary,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  _message!,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: _isError
+                                        ? scheme.error
+                                        : scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
                 if (token != null) ...[
                   const SizedBox(height: 16),
                   SectionCard(
@@ -592,16 +617,7 @@ class _TokenBlock extends StatelessWidget {
                 color: scheme.onSurfaceVariant,
               ),
             ),
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              tooltip: l10n.commonCopy,
-              onPressed: () => copyText(context, value),
-              icon: Icon(
-                Icons.copy_rounded,
-                size: 18,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
+            CopyIconButton(text: value, size: 18),
           ],
         ),
         SelectableText(

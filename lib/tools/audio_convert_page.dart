@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../core/audio_converter.dart';
+import '../core/error_log.dart';
 import '../core/platform_capabilities.dart';
 import '../l10n/l10n.dart';
 import '../widgets/ui_kit.dart';
@@ -129,7 +130,8 @@ class _AudioConvertPageState extends State<AudioConvertPage> {
         _info = info;
         _sourceSize = info.sizeBytes ?? _sourceSize;
       });
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() => _error = '$error');
       _notify(context.l10n.audioReadFailed('$error'), error: true);
@@ -220,10 +222,10 @@ class _AudioConvertPageState extends State<AudioConvertPage> {
         _resultSize = size;
         _resultFormat = format;
       });
-      _notify(context.l10n.audioConvertDoneHint);
     } on AudioConversionCancelled {
-      if (mounted) _notify(context.l10n.audioConvertCancelled);
-    } catch (error) {
+      // 用户主动取消，结果区保持原状即可，不再弹出提示。
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() => _error = '$error');
       _notify(context.l10n.audioConvertFailedToast, error: true);
@@ -249,8 +251,8 @@ class _AudioConvertPageState extends State<AudioConvertPage> {
           ? await _saveOnAndroid(name: name, bytes: bytes, format: format)
           : await _saveWithPicker(name: name, bytes: bytes, format: format);
       if (savedName == null || !mounted) return;
-      _notify(context.l10n.audioSavedName(savedName));
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (mounted) {
         _notify(context.l10n.audioSaveFailed('$error'), error: true);
       }

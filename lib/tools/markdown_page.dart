@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/error_log.dart';
 import '../core/platform_capabilities.dart';
 import '../l10n/l10n.dart';
 import '../widgets/ui_kit.dart';
@@ -243,9 +244,8 @@ class _MarkdownPageState extends State<MarkdownPage> {
         _previewOnly = false;
       });
       await _saveDraft();
-      if (!mounted) return;
-      _notify(context.l10n.markdownOpened(file.name));
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       _notify(context.l10n.markdownOpenFailed('$error'), error: true);
     }
@@ -269,8 +269,8 @@ class _MarkdownPageState extends State<MarkdownPage> {
           ? Uri.decodeComponent(segments.last)
           : target;
       setState(() => _fileName = savedName);
-      _notify(context.l10n.markdownExported(savedName));
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       _notify(context.l10n.markdownExportFailed('$error'), error: true);
     }
@@ -525,16 +525,10 @@ class _MarkdownPageState extends State<MarkdownPage> {
                     ),
                   ),
                 ),
-                TextButton.icon(
-                  onPressed: _controller.text.isEmpty
-                      ? null
-                      : () => copyText(
-                          context,
-                          _controller.text,
-                          message: l10n.markdownSourceCopied,
-                        ),
-                  icon: const Icon(Icons.copy_all_outlined, size: 18),
-                  label: Text(l10n.commonCopy),
+                CopyTextButton(
+                  text: _controller.text,
+                  label: l10n.commonCopy,
+                  icon: Icons.copy_all_outlined,
                 ),
                 TextButton.icon(
                   onPressed: _controller.text.isEmpty ? null : _confirmClear,

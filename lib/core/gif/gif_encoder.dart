@@ -1,3 +1,4 @@
+import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -475,4 +476,24 @@ class _GifDataWriter {
       _blockLength = 0;
     }
   }
+}
+
+/// 在独立 isolate 中编码一帧，避免量化与 LZW 阻塞界面。
+///
+/// 顶层函数保证闭包只捕获纯数据参数，不会把 State、BuildContext
+/// 等不可发送对象带进 isolate。
+Future<Uint8List> encodeGifFrameAsync({
+  required Uint8List rgba,
+  required int width,
+  required int height,
+  required int delayMs,
+}) {
+  return Isolate.run(
+    () => GifEncoder.encodeFrame(
+      rgba: rgba,
+      width: width,
+      height: height,
+      delayMs: delayMs,
+    ),
+  );
 }

@@ -7,6 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 
+import 'error_log.dart';
 import 'platform_capabilities.dart';
 
 /// 应用对应的 GitHub 仓库。
@@ -147,9 +148,11 @@ class UpdateService {
           .timeout(const Duration(seconds: 15));
     } on TimeoutException {
       throw const UpdateCheckException('请求超时');
-    } on SocketException catch (error) {
+    } on SocketException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       throw UpdateCheckException('网络连接失败：${error.message}');
-    } on http.ClientException catch (error) {
+    } on http.ClientException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       throw UpdateCheckException('网络请求失败：${error.message}');
     }
 
@@ -183,7 +186,7 @@ class UpdateService {
         ? releasesPage
         : Uri.tryParse(htmlUrl) ?? releasesPage;
 
-    final picked = _pickAssets(assets);
+    final picked = pickAssets(assets);
     return AppRelease(
       version: version,
       tagName: tagName,
@@ -197,7 +200,10 @@ class UpdateService {
 
   void close() => _client.close();
 
-  ({Uri? downloadUrl, Uri? sha256Url}) _pickAssets(
+  /// 从 Release 资产列表中挑选当前平台可用的下载与校验地址。
+  ///
+  /// 对外暴露以便测试直接覆盖各平台分支。
+  ({Uri? downloadUrl, Uri? sha256Url}) pickAssets(
     Iterable<Map<String, dynamic>> assets,
   ) {
     final candidates = <(String, Uri)>[];
@@ -248,7 +254,12 @@ class UpdateService {
           candidates,
           (name) => name == '${setup.$1}.sha256',
         );
-        return (downloadUrl: setup.$2, sha256Url: hash?.$2);
+        if (hash == null) {
+          // 安装包会被静默执行，缺少校验文件时不下发下载地址，
+          // 让调用方退回发布页由用户手动下载。
+          return (downloadUrl: null, sha256Url: null);
+        }
+        return (downloadUrl: setup.$2, sha256Url: hash.$2);
       }
       final zip =
           _firstMatching(
@@ -280,9 +291,11 @@ class UpdateService {
     final http.StreamedResponse response;
     try {
       response = await _client.send(request);
-    } on SocketException catch (error) {
+    } on SocketException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       throw UpdateCheckException('网络连接失败：${error.message}');
-    } on http.ClientException catch (error) {
+    } on http.ClientException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       throw UpdateCheckException('网络请求失败：${error.message}');
     }
     if (response.statusCode != 200) {
@@ -340,9 +353,11 @@ class UpdateService {
           .timeout(const Duration(seconds: 15));
     } on TimeoutException {
       throw const UpdateCheckException('请求超时');
-    } on SocketException catch (error) {
+    } on SocketException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       throw UpdateCheckException('网络连接失败：${error.message}');
-    } on http.ClientException catch (error) {
+    } on http.ClientException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       throw UpdateCheckException('网络请求失败：${error.message}');
     }
     if (response.statusCode != 200) {
@@ -367,7 +382,8 @@ class UpdateService {
       if (abi == 'android_arm') return 'armeabi-v7a';
       if (abi == 'android_x64') return 'x86_64';
       return 'arm64-v8a';
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       return 'arm64-v8a';
     }
   }

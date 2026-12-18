@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../core/error_log.dart';
 import '../l10n/l10n.dart';
 import '../navigation/app_routes.dart';
 import '../widgets/ui_kit.dart';
@@ -84,7 +85,8 @@ class _SlidingPuzzlePageState extends State<SlidingPuzzlePage> {
         _playing = false;
         _solved = false;
       });
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (mounted) _notify(context.l10n.puzzleImportFailed('$error'));
     } finally {
       if (mounted) setState(() => _busy = false);

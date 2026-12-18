@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/nonogram/nonogram_engine.dart';
@@ -162,7 +163,9 @@ class NonogramBoard extends StatelessWidget {
             size: layout.size,
             painter: NonogramPainter(
               puzzle: puzzle,
-              entries: entries,
+              // 调用方通常是原地修改同一个列表，这里按当前帧快照一份，
+              // 否则 shouldRepaint 无法感知内容变化。
+              entries: List<NonogramEntry>.of(entries),
               layout: layout,
               scheme: scheme,
             ),
@@ -354,7 +357,7 @@ class NonogramPainter extends CustomPainter {
   @override
   bool shouldRepaint(NonogramPainter oldDelegate) {
     return oldDelegate.puzzle != puzzle ||
-        oldDelegate.entries != entries ||
+        !listEquals(oldDelegate.entries, entries) ||
         oldDelegate.layout.cell != layout.cell ||
         oldDelegate.scheme != scheme;
   }

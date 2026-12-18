@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../core/error_log.dart';
 import '../core/platform_capabilities.dart';
 import '../l10n/l10n.dart';
 
@@ -29,7 +30,8 @@ class _WindowTitleBarState extends State<WindowTitleBar> {
     if (!AppCapabilities.usesCustomWindowChrome) return null;
     try {
       return WindowManager.instance.getCurrent();
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       return null;
     }
   }
@@ -48,7 +50,8 @@ class _WindowTitleBarState extends State<WindowTitleBar> {
     if (window == null) return false;
     try {
       return window.isMaximized;
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       return false;
     }
   }
@@ -64,7 +67,8 @@ class _WindowTitleBarState extends State<WindowTitleBar> {
           }
         }
       });
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       return null;
     }
   }
@@ -75,7 +79,9 @@ class _WindowTitleBarState extends State<WindowTitleBar> {
     if (id != null) {
       try {
         WindowManager.instance.removeListener(id);
-      } catch (_) {}
+      } catch (error, stack) {
+        ErrorLog.instance.reportHandled(error, stack);
+      }
     }
     super.dispose();
   }
@@ -89,7 +95,9 @@ class _WindowTitleBarState extends State<WindowTitleBar> {
       } else {
         window.minimize();
       }
-    } catch (_) {}
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
+    }
   }
 
   void _toggleMaximize() {
@@ -101,7 +109,9 @@ class _WindowTitleBarState extends State<WindowTitleBar> {
       } else {
         window.maximize();
       }
-    } catch (_) {}
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
+    }
   }
 
   void _close() {
@@ -111,7 +121,9 @@ class _WindowTitleBarState extends State<WindowTitleBar> {
       if (Window.isCloseSupported()) {
         window.close();
       }
-    } catch (_) {}
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
+    }
   }
 
   @override

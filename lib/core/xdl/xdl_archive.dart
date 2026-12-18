@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../error_log.dart';
 import 'xdl_client.dart';
 import 'xdl_download.dart';
 import 'xdl_models.dart';
@@ -159,7 +160,8 @@ class XdlArchiver {
             await downloader.download(tweet, media);
             downloaded++;
             state.markDone(tweet.id, media.index);
-          } on XdlException catch (error) {
+          } on XdlException catch (error, stack) {
+            ErrorLog.instance.reportHandled(error, stack);
             if (error.kind == XdlErrorKind.rateLimited) rethrow;
             failed++;
             failures.add(
@@ -170,7 +172,8 @@ class XdlArchiver {
                 kind: error.kind,
               ),
             );
-          } catch (error) {
+          } catch (error, stack) {
+            ErrorLog.instance.reportHandled(error, stack);
             failed++;
             failures.add(
               XdlArchiveFailure(

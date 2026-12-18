@@ -12,8 +12,10 @@ import '../../core/eh/eh_models.dart';
 import '../../core/eh/eh_repository.dart';
 import '../../core/eh/eh_session.dart';
 import '../../core/eh/eh_tags.dart';
+import '../../core/error_log.dart';
 import '../../l10n/l10n.dart';
 import '../../navigation/app_routes.dart';
+import '../../widgets/app_motion.dart';
 import '../../widgets/ui_kit.dart';
 
 /// 图库详情：封面、标签、预览缩略图与阅读入口。
@@ -79,7 +81,8 @@ class _EhDetailPageState extends State<EhDetailPage> {
         _detail = detail;
         _loading = false;
       });
-    } on EhException catch (error) {
+    } on EhException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _error = error.message;
@@ -136,18 +139,6 @@ class _EhDetailPageState extends State<EhDetailPage> {
     final added = await EhFavoriteStore.toggle(_detail ?? widget.item);
     if (!mounted) return;
     setState(() => _favorite = added);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            added
-                ? context.l10n.ehDetailFavoriteAdded
-                : context.l10n.ehDetailFavoriteRemoved,
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
   }
 
   Widget _buildDownloadAction() {
@@ -211,20 +202,6 @@ class _EhDetailPageState extends State<EhDetailPage> {
         ? widget.item.pages
         : (detail.pages > 0 ? detail.pages : detail.previews.length);
     await manager.start(widget.item, totalPages: total);
-    if (!mounted) return;
-    final l10n = context.l10n;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            total > 0
-                ? l10n.ehDetailQueuedWithPages(total)
-                : l10n.ehDetailQueued,
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
   }
 
   Widget _buildDownloadBanner(ColorScheme scheme) {
@@ -335,7 +312,13 @@ class _EhDetailPageState extends State<EhDetailPage> {
         IconButton(
           tooltip: _favorite ? l10n.ehDetailUnfavorite : l10n.ehDetailFavorite,
           onPressed: _toggleFavorite,
-          icon: Icon(_favorite ? Icons.favorite : Icons.favorite_border),
+          icon: PopSwitcher(
+            child: Icon(
+              _favorite ? Icons.favorite : Icons.favorite_border,
+              key: ValueKey<bool>(_favorite),
+              color: _favorite ? Theme.of(context).colorScheme.error : null,
+            ),
+          ),
         ),
         IconButton(
           tooltip: l10n.commonRefresh,
@@ -349,7 +332,8 @@ class _EhDetailPageState extends State<EhDetailPage> {
                     );
                     if (!mounted) return;
                     setState(() => _detail = detail);
-                  } on EhException catch (error) {
+                  } on EhException catch (error, stack) {
+                    ErrorLog.instance.reportHandled(error, stack);
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context)
                         .showSnackBar(SnackBar(content: Text(error.message)));

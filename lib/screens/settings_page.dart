@@ -3,15 +3,20 @@ import 'package:flutter/material.dart';
 import '../core/app_settings.dart';
 import '../core/platform_capabilities.dart';
 import '../l10n/l10n.dart';
+import '../navigation/app_routes.dart';
 import '../widgets/app_sidebar.dart';
 import '../widgets/ui_kit.dart';
 import 'settings/about_update_card.dart';
 import 'settings/appearance_section.dart';
+import 'settings/developer_section.dart';
 import 'settings/feature_visibility_section.dart';
 import 'settings/proxy_card.dart';
 import 'settings/shizuku_card.dart';
-import 'settings/update_action.dart';
 
+/// 设置根页。
+///
+/// 根页只列出设置分类，点击后进入对应子页面；
+/// 桌面端采用「分类导航 + 单分类内容」的主从布局。
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key, required this.settings});
 
@@ -22,65 +27,61 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  final GlobalKey _appearanceKey = GlobalKey();
-  final GlobalKey _featuresKey = GlobalKey();
-  final GlobalKey _networkKey = GlobalKey();
-  final GlobalKey _aboutKey = GlobalKey();
+  String _activeId = 'appearance';
 
-  String _activeSection = 'appearance';
-
-  List<_SettingsSectionData> _sections(AppLocalizations l10n) {
+  List<_SettingsEntry> _entries(AppLocalizations l10n) {
     return [
-      _SettingsSectionData(
+      _SettingsEntry(
         id: 'appearance',
-        key: _appearanceKey,
         title: l10n.settingsGroupAppearance,
+        summary: l10n.settingsAppearanceSummary,
         icon: Icons.palette_outlined,
-        child: AppearanceSection(settings: widget.settings),
+        accent: _SettingsAccent.primary,
+        builder: () => AppearanceSection(settings: widget.settings),
       ),
-      _SettingsSectionData(
+      _SettingsEntry(
         id: 'features',
-        key: _featuresKey,
         title: l10n.settingsGroupFeatures,
+        summary: l10n.settingsFeaturesSummary,
         icon: Icons.dashboard_customize_outlined,
-        child: FeatureVisibilitySection(settings: widget.settings),
+        accent: _SettingsAccent.secondary,
+        builder: () => FeatureVisibilitySection(settings: widget.settings),
       ),
       if (AppCapabilities.isWindows)
-        _SettingsSectionData(
+        _SettingsEntry(
           id: 'network',
-          key: _networkKey,
           title: l10n.settingsGroupNetwork,
+          summary: l10n.settingsNetworkSummaryDesktop,
           icon: Icons.vpn_lock_outlined,
-          child: const ProxyCard(),
+          accent: _SettingsAccent.tertiary,
+          builder: () => const ProxyCard(),
         ),
       if (AppCapabilities.isAndroid)
-        _SettingsSectionData(
+        _SettingsEntry(
           id: 'network',
-          key: _networkKey,
           title: l10n.settingsGroupNetwork,
+          summary: l10n.settingsNetworkSummaryAndroid,
           icon: Icons.shield_outlined,
-          child: const ShizukuCard(),
+          accent: _SettingsAccent.tertiary,
+          builder: () => const ShizukuCard(),
         ),
-      _SettingsSectionData(
+      _SettingsEntry(
         id: 'about',
-        key: _aboutKey,
         title: l10n.settingsGroupAbout,
+        summary: l10n.settingsAboutSummary,
         icon: Icons.info_outline_rounded,
-        child: const AboutUpdateCard(),
+        accent: _SettingsAccent.primary,
+        builder: () => const AboutUpdateCard(),
+      ),
+      _SettingsEntry(
+        id: 'developer',
+        title: l10n.settingsGroupDeveloper,
+        summary: l10n.settingsDeveloperSummary,
+        icon: Icons.developer_mode_rounded,
+        accent: _SettingsAccent.neutral,
+        builder: () => const DeveloperSection(),
       ),
     ];
-  }
-
-  void _jumpTo(String id, GlobalKey key) {
-    setState(() => _activeSection = id);
-    final target = key.currentContext;
-    if (target == null) return;
-    Scrollable.ensureVisible(
-      target,
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOutCubic,
-      alignment: 0.04,
-    );
   }
 
   @override
@@ -100,71 +101,81 @@ class _SettingsPageState extends State<SettingsPage> {
       ? l10n.settingsSubtitleAndroid
       : l10n.settingsSubtitleDesktop;
 
-  Widget _buildMobile(BuildContext context, AppLocalizations l10n) {
-    final sections = _sections(l10n);
-    return ToolPage(
-      title: l10n.settingsTitle,
-      subtitle: _subtitle(l10n),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: const UpdateActionButton(),
-          ),
-          const SizedBox(height: 14),
-          for (final section in sections) ...[
-            _SettingsGroup(
-              key: section.key,
-              title: section.title,
-              child: section.child,
-            ),
-            const SizedBox(height: 20),
-          ],
-        ],
+  void _openEntry(_SettingsEntry entry) {
+    Navigator.of(context).push(
+      AppRoutes.settingsSection(
+        title: entry.title,
+        subtitle: entry.summary,
+        child: entry.builder(),
       ),
     );
   }
 
+  // ---------------------------------------------------------------------------
+  // 移动端：分类入口列表
+  // ---------------------------------------------------------------------------
+
+  Widget _buildMobile(BuildContext context, AppLocalizations l10n) {
+    final entries = _entries(l10n);
+    return ToolPage(
+      title: l10n.settingsTitle,
+      subtitle: _subtitle(l10n),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+            children: [_SettingsMenu(entries: entries, onOpen: _openEntry)],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 桌面端：分类导航 + 单分类内容
+  // ---------------------------------------------------------------------------
+
   Widget _buildDesktop(BuildContext context, AppLocalizations l10n) {
     final scheme = Theme.of(context).colorScheme;
-    final sections = _sections(l10n);
-    final entries = [
-      for (final section in sections)
-        SidebarEntry(
-          id: section.id,
-          label: section.title,
-          icon: section.icon,
-          onTap: () => _jumpTo(section.id, section.key),
-        ),
-    ];
+    final entries = _entries(l10n);
+    final active = entries.firstWhere(
+      (entry) => entry.id == _activeId,
+      orElse: () => entries.first,
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 900;
-        final sidebarEntries = entries;
-        final sidebar = AppSidebar(
-          selectedId: _activeSection,
-          entries: sidebarEntries,
-          footer: SidebarEntry(
-            id: 'home',
-            label: l10n.settingsNavHome,
-            icon: Icons.arrow_back_rounded,
-            onTap: () => Navigator.of(context).maybePop(),
-          ),
-        );
-        final content = _buildDesktopContent(
-          context,
-          l10n,
-          sections,
-          wide: wide,
-        );
+        final content = _buildDetail(context, active, wide: wide);
+        final entriesBuilder = <SidebarEntry>[
+          for (final entry in entries)
+            SidebarEntry(
+              id: entry.id,
+              label: entry.title,
+              icon: entry.icon,
+              onTap: () => setState(() => _activeId = entry.id),
+            ),
+        ];
 
         if (wide) {
           return Scaffold(
             body: Row(
               children: [
-                SizedBox(width: 272, child: sidebar),
+                SizedBox(
+                  width: 272,
+                  child: AppSidebar(
+                    selectedId: active.id,
+                    entries: entriesBuilder,
+                    footer: SidebarEntry(
+                      id: 'home',
+                      label: l10n.settingsNavHome,
+                      icon: Icons.arrow_back_rounded,
+                      onTap: () => Navigator.of(context).maybePop(),
+                    ),
+                  ),
+                ),
                 VerticalDivider(
                   width: 1,
                   color: scheme.outlineVariant.withValues(alpha: 0.6),
@@ -190,9 +201,9 @@ class _SettingsPageState extends State<SettingsPage> {
             builder: (drawerContext) => Drawer(
               width: 292,
               child: AppSidebar(
-                selectedId: _activeSection,
+                selectedId: active.id,
                 entries: [
-                  for (final entry in sidebarEntries)
+                  for (final entry in entriesBuilder)
                     SidebarEntry(
                       id: entry.id,
                       label: entry.label,
@@ -221,10 +232,9 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Widget _buildDesktopContent(
+  Widget _buildDetail(
     BuildContext context,
-    AppLocalizations l10n,
-    List<_SettingsSectionData> sections, {
+    _SettingsEntry entry, {
     required bool wide,
   }) {
     final scheme = Theme.of(context).colorScheme;
@@ -232,58 +242,34 @@ class _SettingsPageState extends State<SettingsPage> {
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 800),
+        constraints: const BoxConstraints(maxWidth: 820),
         child: SingleChildScrollView(
+          key: PageStorageKey<String>('settings-${entry.id}'),
           padding: EdgeInsets.fromLTRB(
+            wide ? 36 : 20,
             wide ? 32 : 20,
-            wide ? 28 : 16,
-            wide ? 32 : 20,
-            32,
+            wide ? 36 : 20,
+            36,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (wide)
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.settingsTitle,
-                            style: textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            _subtitle(l10n),
-                            style: textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const UpdateActionButton(),
-                  ],
-                )
-              else
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: const UpdateActionButton(),
+              Text(
+                entry.title,
+                style: textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.5,
                 ),
-              const SizedBox(height: 24),
-              for (final section in sections) ...[
-                _SettingsGroup(
-                  key: section.key,
-                  title: section.title,
-                  child: section.child,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                entry.summary,
+                style: textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
-                const SizedBox(height: 24),
-              ],
+              ),
+              const SizedBox(height: 22),
+              entry.builder(),
             ],
           ),
         ),
@@ -292,46 +278,126 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 }
 
-class _SettingsSectionData {
-  const _SettingsSectionData({
+enum _SettingsAccent { primary, secondary, tertiary, neutral }
+
+class _SettingsEntry {
+  const _SettingsEntry({
     required this.id,
-    required this.key,
     required this.title,
+    required this.summary,
     required this.icon,
-    required this.child,
+    required this.accent,
+    required this.builder,
   });
 
   final String id;
-  final GlobalKey key;
   final String title;
+  final String summary;
   final IconData icon;
-  final Widget child;
+  final _SettingsAccent accent;
+  final Widget Function() builder;
 }
 
-class _SettingsGroup extends StatelessWidget {
-  const _SettingsGroup({super.key, required this.title, required this.child});
+/// 根页的分类入口列表。
+class _SettingsMenu extends StatelessWidget {
+  const _SettingsMenu({required this.entries, required this.onOpen});
 
-  final String title;
-  final Widget child;
+  final List<_SettingsEntry> entries;
+  final ValueChanged<_SettingsEntry> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SectionCard(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        children: [
+          for (var i = 0; i < entries.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                indent: 74,
+                endIndent: 18,
+                color: scheme.outlineVariant.withValues(alpha: 0.5),
+              ),
+            _SettingsMenuTile(
+              entry: entries[i],
+              onTap: () => onOpen(entries[i]),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsMenuTile extends StatelessWidget {
+  const _SettingsMenuTile({required this.entry, required this.onTap});
+
+  final _SettingsEntry entry;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: textTheme.titleSmall?.copyWith(
-            color: scheme.onSurfaceVariant,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.2,
-          ),
+    final (background, foreground) = switch (entry.accent) {
+      _SettingsAccent.primary => (
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
+      ),
+      _SettingsAccent.secondary => (
+        scheme.secondaryContainer,
+        scheme.onSecondaryContainer,
+      ),
+      _SettingsAccent.tertiary => (
+        scheme.tertiaryContainer,
+        scheme.onTertiaryContainer,
+      ),
+      _SettingsAccent.neutral => (
+        scheme.surfaceContainerHighest,
+        scheme.onSurfaceVariant,
+      ),
+    };
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+        child: Row(
+          children: [
+            TonalIcon(
+              icon: entry.icon,
+              size: 44,
+              background: background,
+              foreground: foreground,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.title,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    entry.summary,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+          ],
         ),
-        const SizedBox(height: 10),
-        child,
-      ],
+      ),
     );
   }
 }

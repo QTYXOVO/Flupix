@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:zxing2/qrcode.dart';
+import '../error_log.dart';
 
 /// 图片本身无法解码（格式损坏或不受支持）时抛出。
 class QrImageDecodeException implements Exception {
@@ -56,7 +57,8 @@ Future<String?> decodeQrFromImageBytes(Uint8List bytes) async {
     return await Isolate.run(() => decodeQrFromLuma(luma, width, height));
   } on QrImageDecodeException {
     rethrow;
-  } catch (error) {
+  } catch (error, stack) {
+    ErrorLog.instance.reportHandled(error, stack);
     throw QrImageDecodeException('$error');
   } finally {
     image?.dispose();
@@ -187,7 +189,8 @@ class QrFrameDecodeWorker {
       final worker = QrFrameDecodeWorker._(isolate, requests, replies);
       replies.listen(worker._handleReply);
       return worker;
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       isolate.kill(priority: Isolate.immediate);
       rethrow;
     } finally {
@@ -238,6 +241,16 @@ class QrFrameDecodeWorker {
     if (message is! List<Object?> || message.length < 2) return;
     final id = message[0];
     if (id is! int) return;
+    if (message.length > 2 && message[2] is String) {
+      ErrorLog.instance.record(
+        ErrorLogSource.handled,
+        message[2] as String,
+        level: ErrorLogLevel.warning,
+        stack: message.length > 3 && message[3] is String
+            ? message[3] as String
+            : null,
+      );
+    }
     final completer = _pending.remove(id);
     if (completer != null && !completer.isCompleted) {
       completer.complete(message[1] as String?);
@@ -278,8 +291,10 @@ void _decodeWorkerMain(SendPort replyTo) {
               pixelStride: pixelStride,
             );
       reply.send(<Object?>[id, decodeQrFromLuma(luma, width, height)]);
-    } catch (_) {
-      reply.send(<Object?>[id, null]);
+    } catch (error, stack) {
+      // 后台 isolate 里的 ErrorLog 与界面读取的不是同一个实例，
+      // 这里把错误文本回传，由主 isolate 统一记录。
+      reply.send(<Object?>[id, null, '$error', stack.toString()]);
     }
   });
 }
@@ -289,7 +304,8 @@ String? _decode(LuminanceSource source) {
     final bitmap = BinaryBitmap(HybridBinarizer(source));
     final hints = DecodeHints()..put(DecodeHintType.tryHarder);
     return QRCodeReader().decode(bitmap, hints: hints).text;
-  } catch (_) {
+  } on ReaderException {
+    // 画面里没有可识别的码属于正常情况，逐帧记录只会淹没真正的异常。
     return null;
   }
 }

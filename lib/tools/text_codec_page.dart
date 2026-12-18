@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../core/error_log.dart';
 import '../l10n/l10n.dart';
 import '../widgets/ui_kit.dart';
 
@@ -56,7 +57,8 @@ class _TextCodecPageState extends State<TextCodecPage> {
       }
       _output.text = result;
       _error = null;
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       _output.text = '';
       _error = _direction == _CodecDirection.decode
           ? (_type == _CodecType.base64
@@ -172,13 +174,9 @@ class _TextCodecPageState extends State<TextCodecPage> {
                       style: textTheme.labelLarge,
                     ),
                     const Spacer(),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
+                    CopyIconButton(
                       tooltip: l10n.textCodecCopyResult,
-                      onPressed: _output.text.isEmpty
-                          ? null
-                          : () => copyText(context, _output.text),
-                      icon: const Icon(Icons.copy_rounded, size: 20),
+                      text: _output.text,
                     ),
                   ],
                 ),

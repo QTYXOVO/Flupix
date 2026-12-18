@@ -142,6 +142,12 @@
   "settingsTitle": "Settings",
   "settingsSubtitleAndroid": "Appearance, theme and permissions",
   "settingsSubtitleDesktop": "Appearance, theme and network",
+  "settingsAppearanceSummary": "Appearance mode, theme color and language",
+  "settingsFeaturesSummary": "Choose whether unavailable features appear on Home",
+  "settingsNetworkSummaryDesktop": "Proxy used by Pixiv, E-Hentai and other tools",
+  "settingsNetworkSummaryAndroid": "Check and grant Shizuku access for app data tools",
+  "settingsAboutSummary": "Version, privacy notes and update checks",
+  "settingsDeveloperSummary": "Error log and other troubleshooting tools",
   "settingsAppearanceMode": "Appearance mode",
   "settingsThemeSystem": "System",
   "settingsThemeLight": "Light",
@@ -321,10 +327,6 @@
   "qrSaveImage": "Save image",
   "qrSaveSuccess": "Image saved: {name}",
   "qrSaveFailed": "Failed to save: {error}",
-  "qrSize": "QR code size",
-  "qrSizePx": "{size} px",
-  "qrUseThemeColor": "Use theme color",
-  "qrUseThemeColorHint": "When enabled, the QR code modules use the current theme's primary color",
   "qrModeGenerate": "Generate",
   "qrModeDecode": "Decode",
   "qrDecodeTip": "Pick an image containing a QR code, or scan with the camera. The result will appear here.",
@@ -1116,6 +1118,35 @@
     "placeholders": {
       "error": {
         "type": "String"
+      }
+    }
+  },
+  "settingsGroupDeveloper": "Developer",
+  "settingsDeveloperErrorLog": "Error log",
+  "settingsDeveloperErrorLogHint": "Inspect uncaught exceptions, handled errors, and runtime logs; copy or clear them.",
+  "errorLogTitle": "Error log",
+  "errorLogSubtitle": "Exceptions and logs captured at runtime",
+  "errorLogEmpty": "No errors captured",
+  "errorLogEmptyHint": "Exceptions and logs captured while the app runs will appear here.",
+  "errorLogSourceFramework": "Framework",
+  "errorLogSourceAsync": "Async",
+  "errorLogSourcePlatform": "Platform",
+  "errorLogSourceHandled": "Handled",
+  "errorLogSourceLog": "Log",
+  "errorLogFilterAll": "All",
+  "errorLogFilterError": "Errors",
+  "errorLogFilterWarning": "Warnings",
+  "errorLogFilterInfo": "Logs",
+  "errorLogFilterEmpty": "No records in this category",
+  "errorLogCopyAll": "Copy all",
+  "errorLogClear": "Clear log",
+  "errorLogCleared": "Error log cleared",
+  "errorLogStackLabel": "Stack trace",
+  "errorLogCount": "{count} records",
+  "@errorLogCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

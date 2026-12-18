@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/app_settings.dart';
+import '../core/error_log.dart';
 import '../core/platform_capabilities.dart';
 import '../core/shizuku.dart';
 import '../data/tool_registry.dart';
 import '../l10n/l10n.dart';
 import '../models/tool_item.dart';
 import '../navigation/app_routes.dart';
+import '../widgets/app_motion.dart';
 import '../widgets/app_search_field.dart';
 import '../widgets/app_sidebar.dart';
 import 'home/embedded_tool_host.dart';
@@ -31,6 +33,9 @@ class _HomePageState extends State<HomePage> {
   String _query = '';
   bool _wideLayout = true;
   ToolItem? _activeTool;
+
+  /// 分类切换时自增，让工具卡片重新播放入场动画。
+  int _gridEpoch = 0;
 
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _wideSearchFocus = FocusNode();
@@ -116,9 +121,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _setFilter(ToolCategory? category) {
+    if (_filter == category) return;
     setState(() {
       _filter = category;
       _activeTool = null;
+      _gridEpoch++;
     });
   }
 
@@ -168,7 +175,8 @@ class _HomePageState extends State<HomePage> {
     ShizukuStatus status;
     try {
       status = await ShizukuService().status();
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       await _promptShizuku(context.l10n.homeShizukuCannotRead);
       return;
@@ -313,19 +321,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _toggleFavorite(ToolItem tool) {
-    final l10n = context.l10n;
-    final removing = widget.settings.isFavorite(tool.id);
     widget.settings.toggleFavorite(tool.id);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            removing ? l10n.homeFavoriteRemoved : l10n.homeFavoriteAdded,
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
   }
 
   IconData _categoryIcon(ToolCategory category) => switch (category) {
@@ -484,13 +480,17 @@ class _HomePageState extends State<HomePage> {
         ),
         delegate: SliverChildBuilderDelegate((context, index) {
           final tool = tools[index];
-          return MobileToolCard(
-            tool: tool,
-            favorite: widget.settings.isFavorite(tool.id),
-            onTap: tool.isAvailableOnCurrentPlatform
-                ? () => _openTool(tool)
-                : null,
-            onShowActions: () => _showToolActions(tool),
+          return StaggeredEntrance(
+            key: ValueKey<String>('$_gridEpoch-${tool.id}'),
+            index: index,
+            child: MobileToolCard(
+              tool: tool,
+              favorite: widget.settings.isFavorite(tool.id),
+              onTap: tool.isAvailableOnCurrentPlatform
+                  ? () => _openTool(tool)
+                  : null,
+              onShowActions: () => _showToolActions(tool),
+            ),
           );
         }, childCount: tools.length),
       ),
@@ -548,18 +548,34 @@ class _HomePageState extends State<HomePage> {
           filter: filter,
         );
         final showEmbeddedTool = _wideLayout && _activeTool != null;
-        final content = IndexedStack(
-          index: showEmbeddedTool ? 1 : 0,
+        final content = Stack(
+          fit: StackFit.expand,
           children: [
             homeContent,
-            if (showEmbeddedTool)
-              EmbeddedToolHost(
-                key: ValueKey('tool-${_activeTool!.id}'),
-                tool: _activeTool!,
-                onExit: _closeTool,
-              )
-            else
-              const SizedBox.shrink(),
+            Positioned.fill(
+              child: AnimatedSwitcher(
+                duration: AppMotion.normal,
+                switchInCurve: AppMotion.enter,
+                switchOutCurve: Curves.easeIn,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.02),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: showEmbeddedTool
+                    ? EmbeddedToolHost(
+                        key: ValueKey('tool-${_activeTool!.id}'),
+                        tool: _activeTool!,
+                        onExit: _closeTool,
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ),
           ],
         );
         final shortcuts = <ShortcutActivator, VoidCallback>{
@@ -795,14 +811,18 @@ class _HomePageState extends State<HomePage> {
         ),
         delegate: SliverChildBuilderDelegate((context, index) {
           final tool = tools[index];
-          return DesktopToolCard(
-            tool: tool,
-            favorite: widget.settings.isFavorite(tool.id),
-            onTap: tool.isAvailableOnCurrentPlatform
-                ? () => _openTool(tool)
-                : null,
-            onShowActions: () => _showToolActions(tool),
-            onToggleFavorite: () => _toggleFavorite(tool),
+          return StaggeredEntrance(
+            key: ValueKey<String>('$_gridEpoch-${tool.id}'),
+            index: index,
+            child: DesktopToolCard(
+              tool: tool,
+              favorite: widget.settings.isFavorite(tool.id),
+              onTap: tool.isAvailableOnCurrentPlatform
+                  ? () => _openTool(tool)
+                  : null,
+              onShowActions: () => _showToolActions(tool),
+              onToggleFavorite: () => _toggleFavorite(tool),
+            ),
           );
         }, childCount: tools.length),
       ),

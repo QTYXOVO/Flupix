@@ -172,10 +172,9 @@ class _ColorPageState extends State<ColorPage> {
                     labelText: l10n.colorHexLabel,
                     hintText: '#RRGGBB',
                     errorText: _error,
-                    suffixIcon: IconButton(
+                    suffixIcon: CopyIconButton(
                       tooltip: l10n.commonCopy,
-                      icon: const Icon(Icons.copy_rounded, size: 20),
-                      onPressed: () => copyText(context, _hexValue),
+                      text: _hexValue,
                     ),
                   ),
                   onChanged: _onHexChanged,

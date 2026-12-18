@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flupix/core/update_service.dart';
 import 'package:http/http.dart' as http;
@@ -43,6 +44,53 @@ void main() {
       expect(compareVersions('1.2.3-beta.1', '1.2.3'), 0);
       expect(compareVersions('1.2.3+5', '1.2.3+1'), 0);
       expect(compareVersions('1.2.4-beta', '1.2.3'), 1);
+    });
+  });
+
+  group('GitHub 资产选择', () {
+    Map<String, dynamic> asset(String name) => <String, dynamic>{
+      'name': name,
+      'browser_download_url': 'https://example.com/$name',
+    };
+
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    });
+
+    tearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    test('Windows 安装包缺少校验文件时不下发下载地址', () {
+      final service = UpdateService(
+        client: _StreamingClient(const Stream.empty()),
+      );
+      addTearDown(service.close);
+
+      final picked = service.pickAssets(<Map<String, dynamic>>[
+        asset('Flupix-1.2.3-windows-x64-setup.exe'),
+      ]);
+
+      expect(picked.downloadUrl, isNull);
+      expect(picked.sha256Url, isNull);
+    });
+
+    test('Windows 安装包与校验文件都存在时一并返回', () {
+      final service = UpdateService(
+        client: _StreamingClient(const Stream.empty()),
+      );
+      addTearDown(service.close);
+
+      final picked = service.pickAssets(<Map<String, dynamic>>[
+        asset('Flupix-1.2.3-windows-x64-setup.exe'),
+        asset('Flupix-1.2.3-windows-x64-setup.exe.sha256'),
+      ]);
+
+      expect(picked.downloadUrl?.path, '/Flupix-1.2.3-windows-x64-setup.exe');
+      expect(
+        picked.sha256Url?.path,
+        '/Flupix-1.2.3-windows-x64-setup.exe.sha256',
+      );
     });
   });
 

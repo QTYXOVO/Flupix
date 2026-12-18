@@ -16,6 +16,7 @@ class EhSession extends ChangeNotifier {
   String? _proxy;
   bool _loaded = false;
   EhClient? _client;
+  int _clientRevision = 0;
 
   EhSite get site => _site;
   EhCookie get cookie => _cookie;
@@ -23,6 +24,17 @@ class EhSession extends ChangeNotifier {
   bool get loaded => _loaded;
   bool get isLoggedIn => _cookie.isLoggedIn;
   EhUrls get urls => EhUrls(_site);
+
+  /// 客户端被重建的次数（Cookie、站点或登录态变化时会递增）。
+  ///
+  /// 持有 repository 的页面用它判断手里的客户端是否已经失效。
+  int get clientRevision => _clientRevision;
+
+  /// 丢弃当前客户端并返回新实例，保证调用方拿到的一定是可用的客户端。
+  EhClient recreateClient() {
+    _resetClient();
+    return client;
+  }
 
   EhClient get client {
     return _client ??= EhClient(
@@ -102,6 +114,7 @@ class EhSession extends ChangeNotifier {
   void _resetClient() {
     _client?.dispose();
     _client = null;
+    _clientRevision++;
   }
 
   @override

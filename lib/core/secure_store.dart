@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'error_log.dart';
 
 /// 敏感凭据（站点 Cookie、账号 Token）的加密存储。
 ///
@@ -19,7 +20,8 @@ class SecureStore {
         await _removeLegacy(key);
         return value;
       }
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       debugPrint('读取安全存储失败 [$key]：$error');
       return null;
     }
@@ -31,7 +33,8 @@ class SecureStore {
     try {
       await _storage.write(key: key, value: value);
       stored = true;
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 写入失败时不阻塞当前会话，但保留旧值以免数据丢失。
       debugPrint('写入安全存储失败 [$key]：$error');
     }
@@ -41,7 +44,8 @@ class SecureStore {
   static Future<void> delete(String key) async {
     try {
       await _storage.delete(key: key);
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       debugPrint('删除安全存储失败 [$key]：$error');
     }
     await _removeLegacy(key);
@@ -55,7 +59,8 @@ class SecureStore {
       await _storage.write(key: key, value: legacy);
       await preferences.remove(key);
       debugPrint('已将 [$key] 迁移到安全存储');
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       debugPrint('迁移到安全存储失败 [$key]：$error');
     }
     return legacy;

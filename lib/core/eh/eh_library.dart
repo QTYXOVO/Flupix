@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../error_log.dart';
 import 'eh_models.dart';
 
 /// 本地收藏：保存完整列表项，离线也能展示封面与基础信息。
@@ -22,7 +23,8 @@ class EhFavoriteStore {
         }
         return items;
       }
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 损坏的收藏按空处理。
     }
     return [];

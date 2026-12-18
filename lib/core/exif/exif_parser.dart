@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../error_log.dart';
 import 'exif_data.dart';
 import 'exif_tags.dart';
 
@@ -61,7 +62,8 @@ ExifParseResult readExif(Uint8List bytes) {
       case ExifContainer.unknown:
         return ExifParseResult(container: container, unsupported: true);
     }
-  } catch (_) {
+  } catch (error, stack) {
+    ErrorLog.instance.reportHandled(error, stack);
     return ExifParseResult(container: container);
   }
 }
@@ -559,7 +561,8 @@ String _decodeAscii(Uint8List bytes) {
   String text;
   try {
     text = utf8.decode(content);
-  } catch (_) {
+  } catch (error, stack) {
+    ErrorLog.instance.reportHandled(error, stack);
     text = latin1.decode(content);
   }
   return text.trim();

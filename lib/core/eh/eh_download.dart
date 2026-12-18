@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../l10n/l10n.dart';
+import '../error_log.dart';
 import 'eh_exceptions.dart';
 import 'eh_models.dart';
 import 'eh_repository.dart';
@@ -163,7 +164,8 @@ class EhDownloadStore {
         if (download != null) result.add(download);
       }
       return result;
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 索引损坏时按空处理，已下载文件仍保留。
       return [];
     }
@@ -176,7 +178,8 @@ class EhDownloadStore {
     try {
       final file = File('${root.path}${Platform.pathSeparator}$_indexName');
       await file.writeAsString(jsonEncode(items), flush: true);
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 索引写入失败不影响已下载文件。
     }
   }
@@ -185,7 +188,8 @@ class EhDownloadStore {
     try {
       final dir = Directory('${root.path}${Platform.pathSeparator}$gid');
       if (await dir.exists()) await dir.delete(recursive: true);
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 删除失败忽略，下次进入下载管理时仍可重试。
     }
   }
@@ -251,7 +255,8 @@ class EhDownloadManager extends ChangeNotifier {
       _loaded = true;
       notifyListeners();
       _schedule();
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (_disposed) return;
       _loaded = true;
       notifyListeners();
@@ -371,7 +376,8 @@ class EhDownloadManager extends ChangeNotifier {
             download.updatedAt = DateTime.now();
             await _persist();
             if (!_disposed) notifyListeners();
-          } on EhRateLimited catch (error) {
+          } on EhRateLimited catch (error, stack) {
+            ErrorLog.instance.reportHandled(error, stack);
             pending.clear();
             await _updateStatus(
               download,
@@ -379,7 +385,8 @@ class EhDownloadManager extends ChangeNotifier {
               error: error.message,
             );
             return;
-          } on EhException catch (error) {
+          } on EhException catch (error, stack) {
+            ErrorLog.instance.reportHandled(error, stack);
             pending.clear();
             await _updateStatus(
               download,
@@ -387,7 +394,8 @@ class EhDownloadManager extends ChangeNotifier {
               error: error.message,
             );
             return;
-          } catch (error) {
+          } catch (error, stack) {
+            ErrorLog.instance.reportHandled(error, stack);
             pending.clear();
             await _updateStatus(
               download,
@@ -414,13 +422,15 @@ class EhDownloadManager extends ChangeNotifier {
           );
         }
       }
-    } on EhException catch (error) {
+    } on EhException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       await _updateStatus(
         download,
         EhDownloadStatus.failed,
         error: error.message,
       );
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       await _updateStatus(
         download,
         EhDownloadStatus.failed,

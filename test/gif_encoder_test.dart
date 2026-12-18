@@ -314,6 +314,30 @@ void main() {
     expect(frame.palette.length, 256 * 3);
   });
 
+  test('单帧可在独立 isolate 中完成编码', () async {
+    const width = 3;
+    const height = 2;
+    final block = await encodeGifFrameAsync(
+      rgba: _solid(width, height, 12, 34, 56),
+      width: width,
+      height: height,
+      delayMs: 200,
+    );
+    final bytes =
+        (BytesBuilder(copy: false)
+              ..add(
+                GifEncoder.begin(width: width, height: height, loopCount: 0),
+              )
+              ..add(block)
+              ..add(GifEncoder.trailer()))
+            .takeBytes();
+
+    final parsed = _parseGif(bytes);
+    expect(parsed.frames, hasLength(1));
+    expect(parsed.frames.single.delayMs, 200);
+    expect(parsed.frames.single.colorAt(0, 0), [12, 34, 56]);
+  });
+
   testWidgets('生成结果可被 Flutter 图像解码器读取', (tester) async {
     const width = 8;
     const height = 8;

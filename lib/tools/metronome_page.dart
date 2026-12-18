@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
+import '../core/error_log.dart';
 import '../l10n/l10n.dart';
 import '../widgets/ui_kit.dart';
 
@@ -63,7 +64,8 @@ class _MetronomePageState extends State<MetronomePage>
         await player.setPlayerMode(PlayerMode.lowLatency);
         await player.setReleaseMode(ReleaseMode.stop);
         await player.setVolume(_volume);
-      } catch (_) {
+      } catch (error, stack) {
+        ErrorLog.instance.reportHandled(error, stack);
         // 音频初始化失败时仍保留可视节拍功能。
       }
     }
@@ -75,12 +77,14 @@ class _MetronomePageState extends State<MetronomePage>
     final source = AssetSource(accent ? 'sounds/tick.wav' : 'sounds/tock.wav');
     try {
       await player.stop();
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 首次播放前没有可停止的音源，忽略异常。
     }
     try {
       await player.play(source);
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // 音频播放失败时保持可视节拍继续运行。
     }
   }

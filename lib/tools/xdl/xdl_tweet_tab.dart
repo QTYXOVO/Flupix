@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/error_log.dart';
 import '../../core/formatters.dart';
 import '../../core/xdl/xdl_client.dart';
 import '../../core/xdl/xdl_download.dart';
@@ -70,7 +71,8 @@ class _XdlTweetTabState extends State<XdlTweetTab> {
         _tweet = tweet;
         _error = tweet.hasMedia ? null : l10n.xdlNoMedia;
       });
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!mounted) return;
       setState(() {
         _parsing = false;
@@ -85,14 +87,12 @@ class _XdlTweetTabState extends State<XdlTweetTab> {
     setState(() => _busy.add(media.index));
     final l10n = AppL10n.current;
     try {
-      final saved = await widget.downloader.download(tweet, media);
-      if (mounted) _showMessage(l10n.xdlDownloaded(saved.location));
+      await widget.downloader.download(tweet, media);
       return true;
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (mounted) {
-        _showMessage(
-          l10n.xdlDownloadFailed(xdlErrorMessage(l10n, error)),
-        );
+        _showMessage(l10n.xdlDownloadFailed(xdlErrorMessage(l10n, error)));
       }
       return false;
     } finally {
@@ -117,9 +117,10 @@ class _XdlTweetTabState extends State<XdlTweetTab> {
     }
     if (!mounted) return;
     setState(() => _downloadingAll = false);
-    _showMessage(
-      AppL10n.current.xdlArchiveDone(succeeded, 0, failed),
-    );
+    // 全部成功时列表里已有下载完成标记，只在存在失败时提示数量。
+    if (failed > 0) {
+      _showMessage(AppL10n.current.xdlArchiveDone(succeeded, 0, failed));
+    }
   }
 
   @override
@@ -331,10 +332,7 @@ class _Avatar extends StatelessWidget {
     final fallback = CircleAvatar(
       radius: 20,
       backgroundColor: scheme.primaryContainer,
-      child: Text(
-        initial,
-        style: TextStyle(color: scheme.onPrimaryContainer),
-      ),
+      child: Text(initial, style: TextStyle(color: scheme.onPrimaryContainer)),
     );
     final url = tweet.avatarUrl;
     if (url == null || url.isEmpty) return fallback;
@@ -342,10 +340,7 @@ class _Avatar extends StatelessWidget {
       child: SizedBox(
         width: 40,
         height: 40,
-        child: XdlRemoteImage(
-          client: client,
-          url: thumbnailUrl(url),
-        ),
+        child: XdlRemoteImage(client: client, url: thumbnailUrl(url)),
       ),
     );
   }

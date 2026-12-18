@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/eh/eh_cookie_store.dart';
+import '../../core/error_log.dart';
 import '../../core/pixiv_auth.dart';
 import '../../core/platform_capabilities.dart';
 import '../../core/update_service.dart';
@@ -34,7 +35,8 @@ class UpdateFlow {
     try {
       final info = await PackageInfo.fromPlatform();
       return info.version;
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       return '';
     }
   }
@@ -57,7 +59,8 @@ class UpdateFlow {
   static Future<UpdateCheckResult?> checkSilently() async {
     try {
       return await check();
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       return null;
     }
   }
@@ -266,14 +269,16 @@ class UpdateFlow {
       if (file != null) {
         try {
           if (await file.exists()) await file.delete();
-        } catch (_) {
+        } catch (error, stack) {
+          ErrorLog.instance.reportHandled(error, stack);
           // 清理半成品安装包失败不影响取消流程。
         }
       }
       if (context.mounted) {
         notify(context, context.l10n.settingsUpdateDownloadCancelled);
       }
-    } catch (error) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (dialogOpen && context.mounted) {
         Navigator.of(context, rootNavigator: true).pop();
         dialogOpen = false;
@@ -305,7 +310,8 @@ class UpdateFlow {
       if (!opened && context.mounted) {
         notify(context, context.l10n.settingsUpdateOpenFailed);
       }
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       if (!context.mounted) return;
       notify(context, context.l10n.settingsUpdateOpenFailed);
     }

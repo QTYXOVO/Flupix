@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
+import 'app_motion.dart';
 
 /// Material You 风格的圆角卡片容器。
 class SectionCard extends StatelessWidget {
@@ -105,17 +108,141 @@ class CopyableValue extends StatelessWidget {
             ],
           ),
         ),
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          tooltip: context.l10n.commonCopy,
-          icon: Icon(
-            Icons.copy_rounded,
-            size: 18,
-            color: scheme.onSurfaceVariant,
-          ),
-          onPressed: () => copyText(context, value),
-        ),
+        CopyIconButton(tooltip: context.l10n.commonCopy, text: value, size: 18),
       ],
+    );
+  }
+}
+
+/// 复制按钮：复制成功后图标就地变成对勾再复原，不再弹出提示条。
+class CopyIconButton extends StatefulWidget {
+  const CopyIconButton({
+    super.key,
+    required this.text,
+    this.tooltip,
+    this.size = 20,
+    this.icon = Icons.copy_rounded,
+    this.filled = false,
+    this.color,
+  });
+
+  final String text;
+  final String? tooltip;
+  final double size;
+  final IconData icon;
+  final bool filled;
+  final Color? color;
+
+  @override
+  State<CopyIconButton> createState() => _CopyIconButtonState();
+}
+
+class _CopyIconButtonState extends State<CopyIconButton> {
+  Timer? _resetTimer;
+  bool _copied = false;
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _handleCopy() async {
+    await Clipboard.setData(ClipboardData(text: widget.text));
+    if (!mounted) return;
+    setState(() => _copied = true);
+    _resetTimer?.cancel();
+    _resetTimer = Timer(const Duration(milliseconds: 1400), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final icon = PopSwitcher(
+      child: Icon(
+        _copied ? Icons.check_rounded : widget.icon,
+        key: ValueKey<bool>(_copied),
+        size: widget.size,
+        color: _copied
+            ? scheme.primary
+            : (widget.color ?? scheme.onSurfaceVariant),
+      ),
+    );
+    final enabled = widget.text.isNotEmpty;
+    final onPressed = enabled ? _handleCopy : null;
+    final tooltip = widget.tooltip ?? context.l10n.commonCopy;
+    if (widget.filled) {
+      return IconButton.filled(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        icon: icon,
+      );
+    }
+    return IconButton(
+      visualDensity: VisualDensity.compact,
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: icon,
+    );
+  }
+}
+
+/// 文字复制按钮：图标位置变为对勾做反馈，文案保持调用方传入的本地化文本。
+class CopyTextButton extends StatefulWidget {
+  const CopyTextButton({
+    super.key,
+    required this.text,
+    required this.label,
+    this.icon = Icons.copy_rounded,
+    this.onCopied,
+  });
+
+  final String text;
+  final String label;
+  final IconData icon;
+  final VoidCallback? onCopied;
+
+  @override
+  State<CopyTextButton> createState() => _CopyTextButtonState();
+}
+
+class _CopyTextButtonState extends State<CopyTextButton> {
+  Timer? _resetTimer;
+  bool _copied = false;
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _handleCopy() async {
+    await Clipboard.setData(ClipboardData(text: widget.text));
+    if (!mounted) return;
+    widget.onCopied?.call();
+    setState(() => _copied = true);
+    _resetTimer?.cancel();
+    _resetTimer = Timer(const Duration(milliseconds: 1400), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return TextButton.icon(
+      onPressed: widget.text.isEmpty ? null : _handleCopy,
+      icon: PopSwitcher(
+        child: Icon(
+          _copied ? Icons.check_rounded : widget.icon,
+          key: ValueKey<bool>(_copied),
+          size: 18,
+          color: _copied ? scheme.primary : null,
+        ),
+      ),
+      label: Text(widget.label),
     );
   }
 }

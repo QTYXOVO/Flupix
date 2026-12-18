@@ -9,6 +9,7 @@ import 'package:http/io_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/l10n.dart';
+import 'error_log.dart';
 import 'platform_capabilities.dart';
 import 'secure_store.dart';
 
@@ -196,12 +197,14 @@ class PixivAuth {
             },
           )
           .timeout(const Duration(seconds: 30));
-    } on SocketException catch (error) {
+    } on SocketException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       final reason = error.osError?.message ?? error.message;
       throw PixivAuthException(AppL10n.current.pixivConnectionFailed(reason));
     } on TimeoutException {
       throw PixivAuthException(AppL10n.current.pixivTimeout);
-    } on http.ClientException catch (error) {
+    } on http.ClientException catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // IOClient 会把 SocketException 包装成 ClientException，这里单独还原提示。
       if (error.message.contains('SocketException')) {
         final address = proxy?.trim();
@@ -223,7 +226,8 @@ class PixivAuth {
     try {
       json =
           jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       throw PixivAuthException(
         AppL10n.current.pixivInvalidResponse(response.statusCode),
       );
@@ -328,7 +332,8 @@ Future<String?> readSystemProxy() async {
     }
     value = value.replaceFirst(RegExp(r'^https?://', caseSensitive: false), '');
     return value.isEmpty ? null : value;
-  } catch (_) {
+  } catch (error, stack) {
+    ErrorLog.instance.reportHandled(error, stack);
     return null;
   }
 }
@@ -345,7 +350,8 @@ class PixivTokenStore {
       final token = PixivToken.fromJson(json);
       if (token.accessToken.isEmpty) return null;
       return token;
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       return null;
     }
   }

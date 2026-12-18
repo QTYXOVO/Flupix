@@ -54,12 +54,6 @@ class _ProxyCardState extends State<ProxyCard> {
       await EhCookieStore.saveProxy(address);
       if (!mounted) return;
       FocusScope.of(context).unfocus();
-      final l10n = context.l10n;
-      _notify(
-        address.isEmpty
-            ? l10n.settingsProxyDirect
-            : l10n.settingsProxySaved(address),
-      );
     } finally {
       if (mounted) setState(() => _savingProxy = false);
     }

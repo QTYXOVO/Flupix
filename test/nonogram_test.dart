@@ -497,6 +497,38 @@ void main() {
       isTrue,
     );
   });
+
+  group('棋盘重绘', () {
+    testWidgets('原地修改条目后棋盘会重绘', (tester) async {
+      final puzzle = NonogramPuzzle.fromLines(lines: const <String>['#.', '.#']);
+      final entries = List<NonogramEntry>.filled(
+        puzzle.rows * puzzle.columns,
+        NonogramEntry.unknown,
+      );
+
+      Widget buildBoard() => _host(
+        Scaffold(
+          body: NonogramBoard(puzzle: puzzle, entries: entries, maxWidth: 300),
+        ),
+      );
+
+      await tester.pumpWidget(buildBoard());
+      final before = _painterOf(tester);
+
+      entries[0] = NonogramEntry.filled;
+      await tester.pumpWidget(buildBoard());
+      final after = _painterOf(tester);
+
+      expect(after.shouldRepaint(before), isTrue);
+    });
+  });
+}
+
+NonogramPainter _painterOf(WidgetTester tester) {
+  final paint = tester
+      .widgetList<CustomPaint>(find.byType(CustomPaint))
+      .firstWhere((widget) => widget.painter is NonogramPainter);
+  return paint.painter! as NonogramPainter;
 }
 
 ({NonogramBoardLayout layout, Offset origin}) _boardGeometry(

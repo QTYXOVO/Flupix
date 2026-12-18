@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../error_log.dart';
 import 'eh_models.dart';
 
 /// 带作用域的 Cookie，避免把 ExHentai 的 igneous 发给 E-Hentai，
@@ -188,7 +189,8 @@ class EhCookieJar {
   DateTime? _parseHttpDate(String value) {
     try {
       return HttpDate.parse(value);
-    } catch (_) {
+    } catch (error, stack) {
+      ErrorLog.instance.reportHandled(error, stack);
       // HttpDate 对非法日期抛 HttpException，按无过期时间处理。
       return null;
     }
