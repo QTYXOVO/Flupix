@@ -633,7 +633,11 @@ class _FakeXdlDownloader extends XdlDownloader {
   _FakeXdlDownloader(super.client);
 
   @override
-  Future<XdlSavedMedia> download(XdlTweet tweet, XdlMedia media) async {
+  Future<XdlSavedMedia> download(
+    XdlTweet tweet,
+    XdlMedia media, {
+    void Function(int received, int? total)? onProgress,
+  }) async {
     return const XdlSavedMedia(location: '/tmp/xdl', displayName: 'xdl');
   }
 }

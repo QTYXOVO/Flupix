@@ -102,7 +102,11 @@ class XdlDownloader {
 
   final XdlClient client;
 
-  Future<XdlSavedMedia> download(XdlTweet tweet, XdlMedia media) async {
+  Future<XdlSavedMedia> download(
+    XdlTweet tweet,
+    XdlMedia media, {
+    void Function(int received, int? total)? onProgress,
+  }) async {
     final url = media.kind == XdlMediaKind.photo
         ? photoDownloadUrl(media.downloadUrl)
         : media.downloadUrl;
@@ -116,7 +120,7 @@ class XdlDownloader {
       'xdl_${tweet.id}_${media.index}.$extension',
     );
     try {
-      await client.downloadToFile(url, tempFile);
+      await client.downloadToFile(url, tempFile, onProgress: onProgress);
       return await _persist(
         source: tempFile,
         screenName: tweet.screenName.isEmpty ? 'unknown' : tweet.screenName,

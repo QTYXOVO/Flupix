@@ -109,7 +109,7 @@ class _XdlPageState extends State<XdlPage> with SingleTickerProviderStateMixin {
             child: TabBarView(
               controller: _tabs,
               children: [
-                XdlTweetTab(client: client, downloader: downloader),
+                XdlTweetTab(client: client),
                 XdlUserTab(
                   client: client,
                   downloader: downloader,

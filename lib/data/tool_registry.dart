@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/tool_item.dart';
 import '../tools/audio_convert_page.dart';
+import '../tools/bili/bili_page.dart';
 import '../tools/color_page.dart';
 import '../tools/eh/eh_browse_page.dart';
 import '../tools/exif_page.dart';
@@ -174,6 +175,14 @@ final List<ToolItem> allTools = [
     icon: Icons.download_for_offline_rounded,
     category: ToolCategory.other,
     builder: (_) => const XdlPage(),
+  ),
+  ToolItem(
+    id: 'bili',
+    title: (l10n) => l10n.biliTitle,
+    subtitle: (l10n) => l10n.biliDesc,
+    icon: Icons.video_collection_rounded,
+    category: ToolCategory.other,
+    builder: (_) => const BiliPage(),
   ),
 ];
 

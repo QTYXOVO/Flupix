@@ -65,7 +65,7 @@ class _PixivOAuthPageState extends State<PixivOAuthPage> {
                 domStorageEnabled: true,
                 thirdPartyCookiesEnabled: true,
                 useShouldOverrideUrlLoading: true,
-                supportZoom: false,
+                supportZoom: true,
                 transparentBackground: false,
               ),
               onProgressChanged: (controller, progress) {

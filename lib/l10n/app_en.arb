@@ -11,9 +11,6 @@
   "commonRefresh": "Refresh",
   "commonSearch": "Search",
   "commonClose": "Close",
-  "windowMinimize": "Minimize",
-  "windowMaximize": "Maximize",
-  "windowRestore": "Restore",
   "commonLoading": "Loading…",
   "commonEmpty": "Nothing here",
   "commonAll": "All",
@@ -1149,5 +1146,257 @@
         "type": "int"
       }
     }
-  }
+  },
+  "biliTitle": "Bilibili Downloader",
+  "biliDesc": "Parse Bilibili video links, pick a quality, and download as MP4.",
+  "biliPageSubtitle": "Supports BV/av IDs, full links, and b23.tv short links",
+  "biliLinkHint": "Paste a Bilibili video link, BV/av ID, or b23.tv short link",
+  "biliPaste": "Paste",
+  "biliParse": "Parse",
+  "biliParsing": "Parsing…",
+  "biliNeedInput": "Enter a valid Bilibili video link or BV/av ID",
+  "biliInitFailed": "Initialization failed: {reason}",
+  "@biliInitFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "biliAccountTitle": "Account",
+  "biliAccountRestoring": "Restoring sign-in state…",
+  "biliAccountGuest": "Not signed in",
+  "biliAccountGuestHint": "Sign in to unlock higher quality and VIP-only resolutions",
+  "biliLogin": "Sign in",
+  "biliLogout": "Sign out",
+  "biliLogoutFailed": "Sign-out failed: {reason}",
+  "@biliLogoutFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "biliVipBadge": "Premium",
+  "biliLoginTitle": "Sign in to Bilibili",
+  "biliLoginSubtitle": "Sign in to unlock higher quality and VIP-only resolutions",
+  "biliLoginMethodQr": "QR code",
+  "biliLoginMethodCookie": "Cookie",
+  "biliLoginMethodWeb": "Password",
+  "biliWebLoginTitle": "Web sign in",
+  "biliWebLoginHint": "Sign in to Bilibili in the built-in browser (desktop web, captcha works normally). After signing in, tap the button below to read and save the credential, which is stored encrypted on this device only.",
+  "biliWebLoginSubmit": "I've signed in, read credential",
+  "biliWebLoginReading": "Reading…",
+  "biliWebLoginNoSession": "No credential found. Make sure you are signed in on the web page.",
+  "biliQrHint": "Scan the QR code with the Bilibili app",
+  "biliQrLoading": "Getting login QR code…",
+  "biliQrWaiting": "Waiting for scan",
+  "biliQrScanned": "Scanned, confirm sign-in on your phone",
+  "biliQrExpired": "QR code expired",
+  "biliQrExpiredHint": "Refresh the QR code and scan again",
+  "biliQrSuccess": "Signed in",
+  "biliQrRefresh": "Refresh QR code",
+  "biliCookieLabel": "Cookie",
+  "biliCookieHint": "Paste Cookie text or JSON containing SESSDATA. Credentials are stored encrypted on this device only.",
+  "biliCookieEmpty": "Paste a Bilibili Cookie containing SESSDATA",
+  "biliCookieSubmit": "Verify and sign in",
+  "biliCookieBusy": "Verifying…",
+  "biliCookiePaste": "Paste",
+  "biliClipboardEmpty": "No text in clipboard",
+  "biliVideoTitle": "Video info",
+  "biliVideoOwner": "Creator: {name}",
+  "@biliVideoOwner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "biliVideoDuration": "Duration: {duration}",
+  "@biliVideoDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "biliPagesTitle": "Parts ({count})",
+  "@biliPagesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "biliPageNumber": "P{page}",
+  "@biliPageNumber": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "biliPageChip": "P{page} · {part}",
+  "@biliPageChip": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "biliResultEmpty": "After parsing, the cover, title, and parts will appear here",
+  "biliOptionsTitle": "Download options",
+  "biliQualityLabel": "Quality",
+  "biliCodecLabel": "Codec",
+  "biliAudioLabel": "Audio",
+  "biliStreamsLoading": "Loading available qualities…",
+  "biliStreamsEmpty": "No playable streams available",
+  "biliQualityGuestHint": "Only qualities available to the current account are shown",
+  "biliCodecUnknown": "Unknown codec",
+  "biliAudio320K": "320K High",
+  "biliAudio128K": "128K Standard",
+  "biliAudio64K": "64K Low",
+  "biliAudioDolby": "Dolby Atmos",
+  "biliAudioFlac": "FLAC Lossless",
+  "biliAudioBitrate": "{kbps}K",
+  "@biliAudioBitrate": {
+    "placeholders": {
+      "kbps": {
+        "type": "int"
+      }
+    }
+  },
+  "biliFallbackQuality": "Selected quality is unavailable; fell back to \"{quality}\"",
+  "@biliFallbackQuality": {
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "biliFallbackCodec": "Selected codec is unavailable; fell back to {codec}",
+  "@biliFallbackCodec": {
+    "placeholders": {
+      "codec": {
+        "type": "String"
+      }
+    }
+  },
+  "biliFallbackAudio": "Selected audio is unavailable; fell back to {audio}",
+  "@biliFallbackAudio": {
+    "placeholders": {
+      "audio": {
+        "type": "String"
+      }
+    }
+  },
+  "biliDownload": "Download video",
+  "biliDownloading": "Downloading…",
+  "biliCancelDownload": "Cancel download",
+  "biliDownloadSectionTitle": "Download progress",
+  "biliDownloadCancelled": "Download cancelled",
+  "biliStageVideo": "Downloading video stream",
+  "biliStageAudio": "Downloading audio stream",
+  "biliStageMerging": "Merging audio and video",
+  "biliStageSaving": "Saving file",
+  "biliStageCompleted": "Download complete",
+  "biliStageCancelled": "Cancelled",
+  "biliProgressPercent": "{percent}%",
+  "@biliProgressPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "biliProgressBytes": "{received} / {total}",
+  "@biliProgressBytes": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "biliProgressReceived": "Downloaded {received}",
+  "@biliProgressReceived": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "biliSavedLocation": "Saved location",
+  "biliSavedFileName": "File name: {name}",
+  "@biliSavedFileName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "biliSavePathHint": "Saved to Downloads/Flupix/Bilibili on Windows and Flupix/Bilibili on Android.",
+  "biliErrorInvalidInput": "Invalid input. Check the link or parameters",
+  "biliErrorNotLoggedIn": "Not signed in or session expired. Please sign in again",
+  "biliErrorRiskControl": "Request was blocked by Bilibili risk control. Try again later",
+  "biliErrorForbidden": "You do not have permission to access this resource",
+  "biliErrorNotFound": "Video or resource not found",
+  "biliErrorNetwork": "Network request failed. Check your network or proxy and try again",
+  "biliErrorInvalidResponse": "Bilibili returned unreadable data. Try again later",
+  "biliErrorFfmpeg": "FFmpeg merge failed. Check whether FFmpeg is available",
+  "biliFfmpegMissing": "FFmpeg not detected. On desktop, install FFmpeg and add it to PATH (download at ffmpeg.org), then retry.",
+  "biliErrorSave": "Failed to save the file. Check storage permission and free space",
+  "biliErrorCancelled": "Operation cancelled",
+  "biliErrorUnknown": "Operation failed. Please try again later",
+  "biliErrorUnknownDetail": "Operation failed: {detail}",
+  "@biliErrorUnknownDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsTitle": "Downloads",
+  "downloadsEmpty": "No downloads yet",
+  "downloadsEmptyHint": "Downloads from Bilibili, X media, or E-Hentai will appear here",
+  "downloadsToolBili": "Bilibili",
+  "downloadsToolXdl": "X Media",
+  "downloadsToolEh": "E-Hentai",
+  "downloadsToolOther": "Download",
+  "downloadsStatusQueued": "Queued",
+  "downloadsStatusDownloading": "Downloading",
+  "downloadsStatusPaused": "Paused",
+  "downloadsStatusCompleted": "Completed",
+  "downloadsStatusFailed": "Failed",
+  "downloadsStatusCancelled": "Cancelled",
+  "downloadsLocation": "Location",
+  "downloadsClearCompleted": "Clear completed",
+  "downloadsRemove": "Remove",
+  "downloadsSummary": "{total} items · {active} active",
+  "@downloadsSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "active": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsAdded": "Added to downloads. Track progress on the Downloads page.",
+  "downloadsAddedCount": "Added {count} downloads. Track progress on the Downloads page.",
+  "@downloadsAddedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsViewAll": "View downloads",
+  "downloadsEhHint": "Pause, resume, or delete E-Hentai downloads in the E-Hentai download manager"
 }

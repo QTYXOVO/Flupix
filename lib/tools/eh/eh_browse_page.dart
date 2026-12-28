@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/download_center.dart';
 import '../../core/eh/eh_client.dart';
 import '../../core/eh/eh_download.dart';
 import '../../core/eh/eh_exceptions.dart';
@@ -61,6 +62,7 @@ class _EhBrowsePageState extends State<EhBrowsePage> {
       ..removeListener(_onScroll)
       ..dispose();
     _searchController.dispose();
+    DownloadCenter.instance.attachEhManager(null);
     _downloads?.dispose();
     _session.dispose();
     super.dispose();
@@ -101,6 +103,7 @@ class _EhBrowsePageState extends State<EhBrowsePage> {
     } else {
       downloads.attach(_repository!);
     }
+    DownloadCenter.instance.attachEhManager(_downloads);
   }
 
   int get _categoryMask {

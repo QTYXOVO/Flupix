@@ -210,12 +210,14 @@ class MobileQuickBar extends StatelessWidget {
     super.key,
     required this.categoryActive,
     required this.onSearch,
+    required this.onDownloads,
     required this.onCategory,
     required this.onSettings,
   });
 
   final bool categoryActive;
   final VoidCallback onSearch;
+  final VoidCallback onDownloads;
   final VoidCallback onCategory;
   final VoidCallback onSettings;
 
@@ -242,6 +244,11 @@ class MobileQuickBar extends StatelessWidget {
                 label: l10n.homeQuickCategory,
                 onTap: onCategory,
                 active: categoryActive,
+              ),
+              _QuickAction(
+                icon: Icons.download_outlined,
+                label: l10n.downloadsTitle,
+                onTap: onDownloads,
               ),
               _QuickAction(
                 icon: Icons.settings_outlined,

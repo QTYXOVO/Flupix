@@ -154,6 +154,10 @@ class _HomePageState extends State<HomePage> {
     await Navigator.of(context).push(AppRoutes.settings(widget.settings));
   }
 
+  Future<void> _openDownloads() async {
+    await Navigator.of(context).push(AppRoutes.downloads());
+  }
+
   void _pushTool(ToolItem tool) {
     if (AppCapabilities.isDesktop && _wideLayout) {
       setState(() => _activeTool = tool);
@@ -455,6 +459,7 @@ class _HomePageState extends State<HomePage> {
       bottomNavigationBar: MobileQuickBar(
         categoryActive: filter != null,
         onSearch: _focusSearch,
+        onDownloads: _openDownloads,
         onCategory: () => _showCategorySheet(categories),
         onSettings: _openSettings,
       ),
@@ -670,6 +675,12 @@ class _HomePageState extends State<HomePage> {
     AppLocalizations l10n,
   ) {
     return [
+      SidebarEntry(
+        id: 'downloads',
+        label: l10n.downloadsTitle,
+        icon: Icons.download_outlined,
+        onTap: _openDownloads,
+      ),
       SidebarEntry(
         id: 'all',
         label: l10n.homeFilterAll,

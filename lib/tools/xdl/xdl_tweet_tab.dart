@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/error_log.dart';
 import '../../core/formatters.dart';
+import '../../core/download_center_runners.dart';
 import '../../core/xdl/xdl_client.dart';
 import '../../core/xdl/xdl_download.dart';
 import '../../core/xdl/xdl_models.dart';
@@ -14,11 +15,9 @@ class XdlTweetTab extends StatefulWidget {
   const XdlTweetTab({
     super.key,
     required this.client,
-    required this.downloader,
   });
 
   final XdlClient client;
-  final XdlDownloader downloader;
 
   @override
   State<XdlTweetTab> createState() => _XdlTweetTabState();
@@ -30,22 +29,12 @@ class _XdlTweetTabState extends State<XdlTweetTab> {
   XdlTweet? _tweet;
   String? _error;
   bool _parsing = false;
-  bool _downloadingAll = false;
-  final Set<int> _busy = {};
+  String? _notice;
 
   @override
   void dispose() {
     _input.dispose();
     super.dispose();
-  }
-
-  void _showMessage(String message) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
-      );
   }
 
   Future<void> _parse() async {
@@ -62,6 +51,7 @@ class _XdlTweetTabState extends State<XdlTweetTab> {
     setState(() {
       _parsing = true;
       _error = null;
+      _notice = null;
     });
     try {
       final tweet = await widget.client.fetchTweet(reference.id);
@@ -82,45 +72,18 @@ class _XdlTweetTabState extends State<XdlTweetTab> {
     }
   }
 
-  Future<bool> _downloadOne(XdlTweet tweet, XdlMedia media) async {
-    if (!mounted) return false;
-    setState(() => _busy.add(media.index));
-    final l10n = AppL10n.current;
-    try {
-      await widget.downloader.download(tweet, media);
-      return true;
-    } catch (error, stack) {
-      ErrorLog.instance.reportHandled(error, stack);
-      if (mounted) {
-        _showMessage(l10n.xdlDownloadFailed(xdlErrorMessage(l10n, error)));
-      }
-      return false;
-    } finally {
-      if (mounted) setState(() => _busy.remove(media.index));
-    }
+  void _downloadOne(XdlTweet tweet, XdlMedia media) {
+    enqueueXdlDownload(tweet: tweet, media: media);
+    setState(() => _notice = AppL10n.current.downloadsAdded);
   }
 
-  Future<void> _downloadAll() async {
+  void _downloadAll() {
     final tweet = _tweet;
-    if (tweet == null || tweet.media.isEmpty || _downloadingAll) return;
-    setState(() => _downloadingAll = true);
-    var succeeded = 0;
-    var failed = 0;
+    if (tweet == null || tweet.media.isEmpty) return;
     for (final media in tweet.media) {
-      if (!mounted) break;
-      final ok = await _downloadOne(tweet, media);
-      if (ok) {
-        succeeded++;
-      } else {
-        failed++;
-      }
+      enqueueXdlDownload(tweet: tweet, media: media);
     }
-    if (!mounted) return;
-    setState(() => _downloadingAll = false);
-    // 全部成功时列表里已有下载完成标记，只在存在失败时提示数量。
-    if (failed > 0) {
-      _showMessage(AppL10n.current.xdlArchiveDone(succeeded, 0, failed));
-    }
+    setState(() => _notice = AppL10n.current.downloadsAddedCount(tweet.media.length));
   }
 
   @override
@@ -244,7 +207,6 @@ class _XdlTweetTabState extends State<XdlTweetTab> {
                               key: ValueKey('${tweet.id}_${media.index}'),
                               client: widget.client,
                               media: media,
-                              busy: _busy.contains(media.index),
                               onTap: () => _preview(tweet, media),
                               onDownload: () => _downloadOne(tweet, media),
                             ),
@@ -253,16 +215,19 @@ class _XdlTweetTabState extends State<XdlTweetTab> {
                     ),
                     const SizedBox(height: 16),
                     FilledButton.tonalIcon(
-                      onPressed: _downloadingAll ? null : _downloadAll,
-                      icon: _downloadingAll
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.download_rounded),
+                      onPressed: _downloadAll,
+                      icon: const Icon(Icons.download_rounded),
                       label: Text(l10n.xdlDownloadAll),
                     ),
+                    if (_notice != null) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        _notice!,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: scheme.primary,
+                        ),
+                      ),
+                    ],
                   ],
                 ],
               ),

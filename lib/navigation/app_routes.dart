@@ -3,14 +3,18 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../core/app_settings.dart';
+import '../core/bili/bili_auth.dart';
 import '../core/eh/eh_download.dart';
 import '../core/eh/eh_models.dart';
 import '../core/eh/eh_repository.dart';
 import '../core/eh/eh_session.dart';
 import '../core/nonogram/nonogram_engine.dart';
+import '../screens/download_page.dart';
 import '../screens/settings/error_log_page.dart';
 import '../screens/settings/settings_section_page.dart';
 import '../screens/settings_page.dart';
+import '../tools/bili/bili_page.dart';
+import '../tools/bili/bili_web_login_page.dart';
 import '../tools/eh/eh_browse_page.dart';
 import '../tools/eh/eh_detail_page.dart';
 import '../tools/eh/eh_download_page.dart';
@@ -168,5 +172,22 @@ abstract final class AppRoutes {
   /// 相机扫描二维码，识别成功时返回二维码文本。
   static Route<String> qrScanner() {
     return MaterialPageRoute<String>(builder: (_) => const QrScannerPage());
+  }
+
+  /// B 站视频解析与下载页。
+  static Route<void> bili() {
+    return MaterialPageRoute<void>(builder: (_) => const BiliPage());
+  }
+
+  /// B 站网页账号密码登录页，登录成功后返回 true。
+  static Route<bool> biliWebLogin(BiliAuthService auth) {
+    return MaterialPageRoute<bool>(
+      builder: (_) => BiliWebLoginPage(auth: auth),
+    );
+  }
+
+  /// 下载整合页：统一查看所有工具的下载任务。
+  static Route<void> downloads() {
+    return MaterialPageRoute<void>(builder: (_) => const DownloadPage());
   }
 }

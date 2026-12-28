@@ -31,7 +31,7 @@ class _SPlayerPageState extends State<SPlayerPage> {
   String? _error;
 
   Timer? _pollTimer;
-  bool _connecting = true;
+  bool _connecting = false;
   bool _polling = false;
   int _generation = 0;
 
@@ -52,7 +52,7 @@ class _SPlayerPageState extends State<SPlayerPage> {
   @override
   void initState() {
     super.initState();
-    _restoreAndConnect();
+    _restoreEndpoint();
   }
 
   @override
@@ -63,14 +63,13 @@ class _SPlayerPageState extends State<SPlayerPage> {
     super.dispose();
   }
 
-  Future<void> _restoreAndConnect() async {
+  Future<void> _restoreEndpoint() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(_endpointKey);
     if (!mounted) return;
     if (saved != null && saved.trim().isNotEmpty) {
       _endpoint.text = saved;
     }
-    await _connect();
   }
 
   Future<void> _connect() async {
@@ -296,7 +295,9 @@ class _SPlayerPageState extends State<SPlayerPage> {
         ? l10n.splayerDisconnected
         : _connecting
         ? l10n.splayerConnecting
-        : l10n.splayerConnected;
+        : connected
+        ? l10n.splayerConnected
+        : l10n.splayerDisconnected;
 
     return SectionCard(
       child: Column(

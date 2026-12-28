@@ -36,9 +36,6 @@ abstract final class AppCapabilities {
   static bool get isMobile =>
       platform == HostPlatform.android || platform == HostPlatform.ios;
 
-  /// 是否使用 Flutter 自绘标题栏（无边框窗口）。
-  static bool get usesCustomWindowChrome => isWindows;
-
   /// Shizuku 仅 Android 提供。
   static bool get supportsShizuku => isAndroid;
 

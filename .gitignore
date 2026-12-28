@@ -70,3 +70,7 @@ build/
 *.keystore
 android/key.properties
 android/app/keystore.properties
+
+# AI 工作流内部产物（spec 文档等），不入库
+.trae/
+
